@@ -686,7 +686,7 @@ function buildServicesHubPage() {
     ]
   };
 
-  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207">\n</head>')}
+  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207-mobile2">\n</head>')}
 <body class="service-page purity-hub">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 

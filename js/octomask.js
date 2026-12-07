@@ -28,6 +28,12 @@
   // La bulle flottante reste au meme endroit a l'ecran pendant tout le scroll :
   // sur certaines pages elle finit par recouvrir du texte (fin de section,
   // liens du footer). On l'efface simplement quand le pied de page arrive.
+  const homeHero = document.querySelector('body.page--home .hero');
+  if (homeHero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('octo-near-hero', entry.isIntersecting);
+    }, { threshold: 0.15 }).observe(homeHero);
+  }
   const footer = document.querySelector('.site-footer');
   if (footer && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -189,7 +195,7 @@
       const desc = document.createElement('p'); desc.textContent = offer.description;
       const note = document.createElement('small'); note.textContent = offer.id === 'M01'
         ? 'Gratuit, sans engagement.'
-        : 'Prix net, TVA non applicable. -25 % sur la création si vous validez dans les 24 h suivant votre devis · périmètre confirmé sur devis.';
+        : 'Prix net, TVA non applicable · périmètre confirmé sur devis.';
       card.append(title, price, desc, note);
       log.append(card);
     }

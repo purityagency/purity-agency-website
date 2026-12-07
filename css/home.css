@@ -326,3 +326,28 @@ html{-moz-osx-font-smoothing:grayscale}
 .method.is-live .method__visual-orbit{animation:method-orbit 18s linear infinite}
 @keyframes method-orbit{from{transform:translate(50%,50%) rotate(14deg) scaleX(1.12)}to{transform:translate(50%,50%) rotate(374deg) scaleX(1.12)}}
 @media (max-width:860px){@keyframes method-orbit{from{transform:translate(-50%,50%) rotate(14deg) scaleX(1.12)}to{transform:translate(-50%,50%) rotate(374deg) scaleX(1.12)}}}
+
+/* Purity Studio : priorité au titre animé, pas aux éléments qui l'entourent. */
+.page--home .hero .hero__kicker{font-size:.78rem;font-weight:650;letter-spacing:.13em;line-height:1.45;color:var(--accent-deep);margin:0 auto .65rem}
+.page--home .hero .hero__sub{max-width:42ch;font-size:clamp(.96rem,1.45vw,1.12rem);line-height:1.48;margin:1.1rem auto 0}
+.page--home .hero__actions{margin-top:1.35rem;gap:.1rem}
+.page--home .hero__actions .btn{min-height:50px;gap:.65rem;font-weight:650}
+.page--home .hero .hero__links{font-size:.91rem;margin:0}
+.page--home .hero .hero__trust{font-size:.77rem;line-height:1.4;margin:.5rem auto 0}
+.studio-quicklinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:1.4rem 0 0}
+.studio-quicklinks a{display:flex;min-height:48px;justify-content:space-between;align-items:center;gap:.5rem;padding:.65rem .8rem;border:1px solid #ffffff45;border-radius:10px;color:#fff;text-decoration:none;font-size:.88rem;line-height:1.3}
+.studio-quicklinks a:hover,.studio-quicklinks a:focus-visible{background:#ffffff12;color:#fff}
+.studio-quicklinks span{flex:none}
+@media (max-width:767px){
+ .page--home .hero{min-height:0;place-items:start center;padding-top:calc(var(--nav-h) + 1.1rem);padding-bottom:1.25rem}
+ .page--home .hero .hero__kicker{font-size:.7rem;margin-bottom:.6rem;letter-spacing:.12em}
+ .page--home .hero .hero__sub{font-size:.97rem;max-width:30ch;margin-top:.9rem}
+ .page--home .hero__actions{width:min(100%,340px);margin:1.1rem auto 0}
+ .page--home .hero__actions .btn{width:100%;min-height:48px;padding:.65rem .9rem;font-size:1rem}
+ .page--home .hero .hero__links a{min-height:44px;font-size:.88rem}
+ .page--home .hero .rating{margin-top:.3rem}
+ .page--home .hero .hero__trust{margin-top:.15rem}
+ .page--home .hero-to-audit{height:1.3rem}
+ .studio-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-quicklinks a{font-size:.8rem;padding:.55rem .65rem}
+}

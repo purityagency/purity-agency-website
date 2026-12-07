@@ -17,10 +17,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
 
-  // Prix affiché = prix réel. La remise de 24 h dépend de la date du devis, pas
-  // de la visite : elle figure en note sous la liste, jamais en prix barré.
-  const pricingNote = '<p class="service-pricing-note">Prix nets · TVA non applicable (franchise, art. 56bis CTVA). '
-    + '-25&nbsp;% sur la création si vous validez dans les 24&nbsp;h suivant votre devis.</p>';
+  const pricingNote = '<p class="service-pricing-note">Prix nets · TVA non applicable (franchise, art. 56bis CTVA).</p>';
 
   const priceMarkup = offer => {
     const price = String(offer.price || 'Sur mesure');
@@ -38,9 +35,9 @@
       </div>`;
     }
 
-    if (offer.id === 'M16') {
+    if (offer.id === 'M16' || offer.id === 'M13') {
       return `<div class="price-recurring">
-        <span class="price-recurring__amount">${monthlyText}</span>
+        <span class="price-recurring__amount">${escapeHtml(hasMonthly ? parts.slice(1).join(' + ') : parts[0])}</span>
         <em class="promo-pill promo-pill--free">Sans frais de départ</em>
       </div>`;
     }
@@ -58,10 +55,10 @@
 
   const renderOffer = offer => {
     const ctaLabel = offer.id === 'M01' ? 'Réserver mon diagnostic gratuit' : 'Demander ce devis';
-    // Rendez-vous : bloc de réservation. Devis : offre rappelée avec la remise.
+    // Rendez-vous : bloc de réservation. Devis : offre choisie.
     const ctaUrl = offer.id === 'M01'
       ? '/contact?intent=rdv'
-      : `/contact?offer=${encodeURIComponent(offer.id)}&amp;promo=lancement`;
+      : `/contact?offer=${encodeURIComponent(offer.id)}`;
     const detailUrl = offer.slug ? `/services/${encodeURIComponent(offer.slug)}` : '/services';
     return `<article class="service-offer-row">
       <div class="service-offer-row__copy">

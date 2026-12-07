@@ -1,6 +1,6 @@
 # Purity Agency
 
-> Agence digitale basée à Charleroi, Belgique. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
+> Studio digital basé à Charleroi, Belgique. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
 
 Purity Agency est le nom commercial d'Amir Kebiyeb, entreprise personne physique. Numéro d'entreprise (BCE) et TVA : BE 1036.775.590. Régime de la franchise TVA (article 56bis du Code de la TVA) : TVA non applicable. Contact : contact@purity-agency.be.
 
@@ -8,8 +8,8 @@ Zone servie : Charleroi et toute la Wallonie (Namur, Mons, La Louvière, Liège,
 
 ## Pages principales
 
-- [Accueil](https://purity-agency.be/): présentation de l'agence et de ses solutions.
-- [Services et tarifs](https://purity-agency.be/services): les 14 solutions, avec leurs repères de prix.
+- [Accueil](https://purity-agency.be/): présentation du studio et de ses solutions.
+- [Services et tarifs](https://purity-agency.be/services): les 14 solutions, organisées en quatre expertises, avec leurs repères de prix.
 - [Agence web par ville](https://purity-agency.be/agence-web): Charleroi, Gosselies, Fleurus, Châtelet, Namur, Mons, La Louvière, Liège, Brabant wallon.
 - [Site internet par métier](https://purity-agency.be/site-internet/): pages dédiées à 12 métiers.
 - [Réalisations](https://purity-agency.be/cas-concrets): 12 démonstrations interactives par métier.
@@ -19,6 +19,11 @@ Zone servie : Charleroi et toute la Wallonie (Namur, Mons, La Louvière, Liège,
 - [Version détaillée pour IA](https://purity-agency.be/llms-full.txt): offres, livrables, délais et FAQ complets.
 
 ## Services et prix indicatifs
+
+- [Web & e-commerce](https://purity-agency.be/services#web)
+- [Branding & identité](https://purity-agency.be/services#branding)
+- [Marketing & visibilité](https://purity-agency.be/services#visibilite)
+- [IA & automatisation](https://purity-agency.be/services#automatisation)
 
 - [Diagnostic digital (15 min)](https://purity-agency.be/services/diagnostic-digital): Offert, créneau au choix dans l’agenda (15 min). Avant de dépenser un euro dans un site, des réseaux sociaux ou de la publicité : 15 minutes avec nous pour savoir où vous perdez des clients et quelle action rapporte le plus. Parfois la réponse est de ne rien acheter.
 - [Page essentielle (1 page)](https://purity-agency.be/services/page-essentielle): 590 € + 29 €/mois, délai 5 à 7 jours ouvrés. Pour les artisans et indépendants (électriciens, plombiers, dépanneurs, coachs) qui n’ont qu’une page Facebook ou un vieux site : une page nette qui inspire confiance, où le client vous appelle ou vous écrit en 1 clic.

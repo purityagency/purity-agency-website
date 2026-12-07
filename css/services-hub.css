@@ -178,3 +178,5 @@
   .purity-hub .ph-link { padding-inline: .42rem; }
   .purity-hub .ph-price { font-size: 1.25rem; }
 }
+
+.ph-group-related{margin:1rem 0 0;font-size:.9rem}.ph-group-related a{color:var(--purple,#56348c);text-decoration:underline;text-underline-offset:3px}

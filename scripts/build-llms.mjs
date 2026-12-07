@@ -48,7 +48,7 @@ const prix = (s) => s.price || [s.priceSetup, s.monthlyPrice].filter(Boolean).jo
 const IDENT = `Purity Agency est le nom commercial d'Amir Kebiyeb, entreprise personne physique. Numéro d'entreprise (BCE) et TVA : BE 1036.775.590. Régime de la franchise TVA (article 56bis du Code de la TVA) : TVA non applicable. Contact : contact@purity-agency.be.`;
 const HEAD = `# Purity Agency
 
-> Agence digitale basée à Charleroi, Belgique. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
+> Studio digital basé à Charleroi, Belgique. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
 
 ${IDENT}
 
@@ -72,8 +72,8 @@ const short = `${HEAD}
 
 ## Pages principales
 
-- [Accueil](${O}/): présentation de l'agence et de ses solutions.
-- [Services et tarifs](${O}/services): les ${services.length} solutions, avec leurs repères de prix.
+- [Accueil](${O}/): présentation du studio et de ses solutions.
+- [Services et tarifs](${O}/services): les ${services.length} solutions, organisées en quatre expertises, avec leurs repères de prix.
 - [Agence web par ville](${O}/agence-web): Charleroi, Gosselies, Fleurus, Châtelet, Namur, Mons, La Louvière, Liège, Brabant wallon.
 - [Site internet par métier](${O}/site-internet/): pages dédiées à ${metiers.length} métiers.
 - [Réalisations](${O}/cas-concrets): ${cases.length} démonstrations interactives par métier.
@@ -83,6 +83,11 @@ const short = `${HEAD}
 - [Version détaillée pour IA](${O}/llms-full.txt): offres, livrables, délais et FAQ complets.
 
 ## Services et prix indicatifs
+
+- [Web & e-commerce](${O}/services#web)
+- [Branding & identité](${O}/services#branding)
+- [Marketing & visibilité](${O}/services#visibilite)
+- [IA & automatisation](${O}/services#automatisation)
 
 ${services.map(s => `- [${s.name}](${O}/services/${s.slug}): ${prix(s)}${s.delay ? (/^[0-9]/.test(s.delay) ? `, délai ${s.delay}` : `, ${s.delay[0].toLowerCase() + s.delay.slice(1)}`) : ''}. ${s.summary || ''}`.trim()).join('\n')}
 

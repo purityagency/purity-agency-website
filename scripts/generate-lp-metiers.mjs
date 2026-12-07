@@ -514,7 +514,6 @@ const SEO_TITLES = {
 };
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const VAT_NOTE = 'Prix nets · TVA non applicable (franchise, art. 56bis CTVA)';
-const OFFER_NOTE = '-25 % sur la création si vous validez dans les 24 h suivant votre devis';
 
 for (const study of caseStudies) {
   const seoTitle = `${SEO_TITLES[study.id] || `${study.category} à Charleroi : solution digitale`} | Purity Agency`;
@@ -572,7 +571,7 @@ for (const study of caseStudies) {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/css/app.css?v=20261105r">
+<link rel="stylesheet" href="/css/app.css?v=20261207-studio">
 <link rel="stylesheet" href="/css/menu.css?v=3">
 <link rel="stylesheet" href="/css/cases.css?v=20261116b">
 <script type="application/ld+json">
@@ -632,7 +631,6 @@ for (const study of caseStudies) {
   <!-- HERO HIGH-CONVERSION GOOGLE ADS -->
   <section class="case-detail__hero" style="--case-ink:${study.palette[0]};--case-paper:${study.palette[1]};--case-accent:${study.palette[2]}">
     <div>
-      <div class="lp-badge"><span class="lp-badge__dot" aria-hidden="true"></span> ${OFFER_NOTE}</div>
       <p class="section-kicker">${meta.kicker}</p>
       <h1>${meta.h1}</h1>
       <p>${meta.subtitle}</p>
@@ -815,7 +813,6 @@ for (const study of caseStudies) {
           <span class="lp-package__unit">€</span>
         </div>
         <span class="lp-package__sub">+ 79&nbsp;€/mois (hébergement, maintenance, sécurité) · ${VAT_NOTE}</span>
-        <p class="lp-package__offer">${OFFER_NOTE}, soit 1&nbsp;117&nbsp;€ pour la création.</p>
         <a class="lp-package__cta" href="#devis-direct">Demander mon devis</a>
         <span class="lp-package__bonus">En option : formule Réseaux sociaux à 390 €/mois, sans frais de départ</span>
       </div>
@@ -830,7 +827,7 @@ for (const study of caseStudies) {
       <p>Remplissez ces 3 informations. On analyse votre besoin et on vous recontacte avec une maquette indicative sous 24h.</p>
 
       <form class="lp-form" id="lp-form" action="/api/contact" method="POST">
-        <input type="hidden" name="slot" value="Cas Métier: ${study.category} (Offre -25%)">
+        <input type="hidden" name="slot" value="Cas Métier: ${study.category}">
         <input type="text" name="_hp" style="display:none" tabindex="-1" autocomplete="off">
 
         <div class="lp-form__row">
@@ -898,7 +895,7 @@ for (const study of caseStudies) {
   </div>
 </footer>
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 <script type="application/json" id="lp-feedbacks">${JSON.stringify(meta.widget1.feedback).replace(/</g, String.fromCharCode(92) + 'u003c')}</script>
 <script src="/js/lp-metier.js?v=20261104" defer></script>
 </body>

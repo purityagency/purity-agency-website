@@ -463,73 +463,13 @@ textarea{
  }
 }
 .hero{padding-top:calc(var(--nav-h) + var(--promo-h, 0px) + clamp(2rem,6vw,4rem))}
-/* Place de la barre d'offre réservée dès le premier rendu (44 px + 4) : sans ça,
-   la barre injectée par js/menu.js poussait toute la page (CLS). menu.js remet 0
-   si le visiteur l'a fermée. */
-:root{--promo-h:48px;--promo-vis:48px}
-.promo-bar{
- position:fixed;
- top:5px;
- left:0;
- right:0;
- z-index:45;
- min-height:44px;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:.55rem .85rem;
- padding:.1rem 3rem .1rem 1rem;
- background:var(--ink);
- color:#FFFFFF;
- font-size:clamp(.75rem,1.02vw,.87rem);
- font-weight:600;
- line-height:1.26;
- text-align:center;
- flex-wrap:wrap
-}
-.promo-bar__link{color:#FFFFFF;text-decoration:none;display:inline-flex;align-items:center}
-.promo-bar__link:hover .promo-bar__text{text-decoration:underline;text-underline-offset:3px}
-.promo-bar__text{color:#FFFFFF}
-.promo-bar__text strong{font-weight:780;color:#FFFFFF}
-.promo-bar :focus-visible{outline:2px solid #fff;outline-offset:2px}
-.promo-bar__close{
- position:absolute;
- right:.45rem;
- top:50%;
- transform:translateY(-50%);
- width:44px;
- height:44px;
- border:0;
- border-radius:50%;
- background:transparent;
- color:#FFFFFF;
- font-size:1.45rem;
- line-height:1;
- cursor:pointer;
- display:grid;
- place-items:center;
- transition:background 180ms ease,color 180ms ease
-}
-.promo-bar__close:hover{background:rgba(255,255,255,.18);color:#FFFFFF}
-.promo-bar__short{display:none}
+:root{--promo-h:0px;--promo-vis:0px}
 .price-promo-line{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.35rem}
 .price-old{color:#DC2626!important;font-size:1.06rem;font-weight:750;text-decoration:line-through!important;text-decoration-color:#EF4444!important;text-decoration-thickness:2.4px!important;opacity:1;background:rgba(239,68,68,0.09);padding:.12rem .44rem;border-radius:6px;margin-right:.3rem;display:inline-block;white-space:nowrap}
 .promo-pill{display:inline-flex;align-items:center;padding:.18rem .52rem;border-radius:999px;font-size:.68rem;font-style:normal;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.03em;line-height:1.2;white-space:nowrap}
 .promo-pill--25{background:#FFE4E6;color:#BE123C;border:1px solid rgba(225,29,72,.35);font-weight:800}
 .promo-pill--expired{background:rgba(11,10,12,.08);color:var(--muted);border:1px solid rgba(11,10,12,.12)}
 .promo-pill--free{background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-deep);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
-/* Mobile : la barre est posée en haut du document (position absolue : elle
-   défile avec la page, plus de bandeau collé), sur une seule ligne. Sa place
-   reste réservée par --promo-h. L'en-tête fixe se cale sous la partie encore visible
-   (--promo-vis, mise à jour au défilement par js/menu.js). */
-@media (max-width:767px){
- .promo-bar{position:absolute;top:0;left:0;right:0;flex-wrap:nowrap;gap:0;padding:0 2.9rem 0 .75rem;font-size:.78rem;white-space:nowrap}
- .promo-bar__link{min-width:0;max-width:100%}
- .promo-bar__text{display:block;overflow:hidden;text-overflow:ellipsis}
- .promo-bar__long{display:none}
- .promo-bar__short{display:inline}
- .header{margin-top:calc(8px + var(--promo-vis,0px))}
-}
 @media (prefers-reduced-motion:reduce){
  .btn,
  .booking__external,
@@ -635,7 +575,6 @@ h1,h2,h3{text-wrap:balance}
 
 /* ---- Cibles tactiles mobile (44 px) et pied de page, toutes pages ---- */
 @media (max-width:767px){
- .promo-bar__link{min-height:44px}
  .header__brand{min-height:44px;display:inline-flex;align-items:center}
  .menu__nav a,.menu__foot a{min-height:44px;display:flex;align-items:center}
  .site-footer nav a,.site-footer__inner>div:last-child a,.site-footer__legal a,.site-footer .consent-manage,.site-footer__brand{min-height:44px;display:inline-flex;align-items:center}
@@ -917,6 +856,10 @@ html:has(.octo[open]){overflow:hidden}
  .octo__teaser-open{padding:6px 9px}
 }
 @media (prefers-reduced-motion:reduce){.octo__teaser{transition:none}.octo__typing i{animation:none;opacity:.7}}
+
+@media (max-width:767px){
+ body.octo-near-hero .octo-float,body.octo-near-hero .octo__teaser{visibility:hidden;pointer-events:none}
+}
 
 /* ---- hero-video.css ---- */
 .hero{position:relative;isolation:isolate;overflow:clip}
@@ -2690,3 +2633,28 @@ html{-moz-osx-font-smoothing:grayscale}
 .method.is-live .method__visual-orbit{animation:method-orbit 18s linear infinite}
 @keyframes method-orbit{from{transform:translate(50%,50%) rotate(14deg) scaleX(1.12)}to{transform:translate(50%,50%) rotate(374deg) scaleX(1.12)}}
 @media (max-width:860px){@keyframes method-orbit{from{transform:translate(-50%,50%) rotate(14deg) scaleX(1.12)}to{transform:translate(-50%,50%) rotate(374deg) scaleX(1.12)}}}
+
+/* Purity Studio : priorité au titre animé, pas aux éléments qui l'entourent. */
+.page--home .hero .hero__kicker{font-size:.78rem;font-weight:650;letter-spacing:.13em;line-height:1.45;color:var(--accent-deep);margin:0 auto .65rem}
+.page--home .hero .hero__sub{max-width:42ch;font-size:clamp(.96rem,1.45vw,1.12rem);line-height:1.48;margin:1.1rem auto 0}
+.page--home .hero__actions{margin-top:1.35rem;gap:.1rem}
+.page--home .hero__actions .btn{min-height:50px;gap:.65rem;font-weight:650}
+.page--home .hero .hero__links{font-size:.91rem;margin:0}
+.page--home .hero .hero__trust{font-size:.77rem;line-height:1.4;margin:.5rem auto 0}
+.studio-quicklinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:1.4rem 0 0}
+.studio-quicklinks a{display:flex;min-height:48px;justify-content:space-between;align-items:center;gap:.5rem;padding:.65rem .8rem;border:1px solid #ffffff45;border-radius:10px;color:#fff;text-decoration:none;font-size:.88rem;line-height:1.3}
+.studio-quicklinks a:hover,.studio-quicklinks a:focus-visible{background:#ffffff12;color:#fff}
+.studio-quicklinks span{flex:none}
+@media (max-width:767px){
+ .page--home .hero{min-height:0;place-items:start center;padding-top:calc(var(--nav-h) + 1.1rem);padding-bottom:1.25rem}
+ .page--home .hero .hero__kicker{font-size:.7rem;margin-bottom:.6rem;letter-spacing:.12em}
+ .page--home .hero .hero__sub{font-size:.97rem;max-width:30ch;margin-top:.9rem}
+ .page--home .hero__actions{width:min(100%,340px);margin:1.1rem auto 0}
+ .page--home .hero__actions .btn{width:100%;min-height:48px;padding:.65rem .9rem;font-size:1rem}
+ .page--home .hero .hero__links a{min-height:44px;font-size:.88rem}
+ .page--home .hero .rating{margin-top:.3rem}
+ .page--home .hero .hero__trust{margin-top:.15rem}
+ .page--home .hero-to-audit{height:1.3rem}
+ .studio-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-quicklinks a{font-size:.8rem;padding:.55rem .65rem}
+}

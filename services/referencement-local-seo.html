@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="/assets/GeneralSans-Variable.woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=20261105r">
+<link rel="stylesheet" href="/css/app.css?v=20261207-studio">
 <link rel="stylesheet" href="/css/menu.css?v=3">
 <link rel="stylesheet" href="/css/service-detail.css?v=20261116b">
 <script type="application/ld+json">
@@ -31,6 +31,9 @@
       "url": "https://purity-agency.be/services/referencement-local-seo",
       "isPartOf": {
         "@id": "https://purity-agency.be/#website"
+      },
+      "mainEntity": {
+        "@id": "https://purity-agency.be/services/referencement-local-seo#service"
       }
     },
     {
@@ -58,6 +61,8 @@
     },
     {
       "@type": "Service",
+      "@id": "https://purity-agency.be/services/referencement-local-seo#service",
+      "url": "https://purity-agency.be/services/referencement-local-seo",
       "name": "Référencement local (SEO)",
       "description": "Un travail régulier pour placer votre site web en tête des résultats Google dès qu’un habitant de votre région cherche une intervention précise (ex : \"chauffagiste agréé Charleroi\", \"carrossier Namur\", \"rénovation toiture Mons\") sans dépendre de publicités payantes.",
       "provider": {
@@ -73,16 +78,10 @@
         "priceSpecification": [
           {
             "@type": "UnitPriceSpecification",
-            "name": "Création",
-            "price": 0,
-            "priceCurrency": "EUR"
-          },
-          {
-            "@type": "UnitPriceSpecification",
             "name": "Suivi mensuel",
             "price": 249,
             "priceCurrency": "EUR",
-            "billingDuration": "P1M",
+            "unitCode": "MON",
             "unitText": "mois"
           }
         ]
@@ -342,7 +341,7 @@
           <strong class="sd-offer__amount">249 €/mois</strong>
           <span class="sd-offer__sub">Sans frais de départ · résiliable chaque mois</span>
           <span class="sd-offer__note">Prix nets · TVA non applicable (franchise, art. 56bis CTVA)</span>
-          <span class="sd-offer__promo">-25 % si vous signez dans les 24 h après votre devis.</span>
+          
         </div>
         <ul class="sd-offer__side">
           <li><svg class="sd-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg><div><strong>Inclus dans le suivi (249 €/mois)</strong><p>Surveillance des résultats sur Google Search Console, ajustement des textes en fonction des mises à jour de Google et assistance directe.</p></div></li>
@@ -500,6 +499,6 @@
   </div>
 </footer>
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 </body>
 </html>

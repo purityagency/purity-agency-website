@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="/assets/GeneralSans-Variable.woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=20261105r">
+<link rel="stylesheet" href="/css/app.css?v=20261207-studio">
 <link rel="stylesheet" href="/css/menu.css?v=3">
 <link rel="stylesheet" href="/css/service-detail.css?v=20261116b">
 <link rel="stylesheet" href="/css/visuals.css?v=20261107">
@@ -33,6 +33,9 @@
       "url": "https://purity-agency.be/services/pilote-automatique-essentiel",
       "isPartOf": {
         "@id": "https://purity-agency.be/#website"
+      },
+      "mainEntity": {
+        "@id": "https://purity-agency.be/services/pilote-automatique-essentiel#service"
       }
     },
     {
@@ -60,6 +63,8 @@
     },
     {
       "@type": "Service",
+      "@id": "https://purity-agency.be/services/pilote-automatique-essentiel#service",
+      "url": "https://purity-agency.be/services/pilote-automatique-essentiel",
       "name": "Pilote automatique Essentiel",
       "description": "Mise en place clé en main d’une automatisation ciblée au choix : rappel automatique par SMS pour éliminer les rendez-vous manqués (no-shows), relance courtoise de vos devis en attente à J+3 et J+7, ou alerte SMS immédiate dès qu’un devis urgent arrive.",
       "provider": {
@@ -84,7 +89,7 @@
             "name": "Suivi mensuel",
             "price": 49,
             "priceCurrency": "EUR",
-            "billingDuration": "P1M",
+            "unitCode": "MON",
             "unitText": "mois"
           }
         ]
@@ -359,7 +364,7 @@
           <strong class="sd-offer__amount">290 €</strong>
           <span class="sd-offer__sub">290 € + 49 €/mois de suivi (résiliable chaque mois)</span>
           <span class="sd-offer__note">Prix nets · TVA non applicable (franchise, art. 56bis CTVA)</span>
-          <span class="sd-offer__promo">-25 % si vous signez dans les 24 h après votre devis.</span>
+          
         </div>
         <ul class="sd-offer__side">
           <li><svg class="sd-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg><div><strong>Inclus dans le suivi (49 €/mois)</strong><p>Surveillance automatique des connexions, maintien des liaisons avec vos outils et réponse sous 24 h ouvrées en cas de souci.</p></div></li>
@@ -470,7 +475,7 @@
     <section class="sd-bottom-cta" aria-labelledby="sd-cta-title">
       <div class="sd-bottom-cta__inner">
         <h2 id="sd-cta-title">On vérifie ensemble si c’est la bonne formule ?</h2>
-        <p>On vous répond sous 24 h ouvrées.</p>
+        <p>Je vous réponds sous 24 h ouvrées.</p>
         <div class="sd-bottom-cta__actions">
           <a class="sd-btn-primary" href="/contact?offer=M21">Nous écrire <span class="sd-btn__ico" aria-hidden="true">→</span></a>
           <a class="sd-btn-secondary" href="/contact?intent=rdv">Réserver mon diagnostic gratuit <span aria-hidden="true">→</span></a>
@@ -525,6 +530,6 @@
   </div>
 </footer>
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 </body>
 </html>

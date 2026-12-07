@@ -136,3 +136,7 @@ html:has(.octo[open]){overflow:hidden}
  .octo__teaser-open{padding:6px 9px}
 }
 @media (prefers-reduced-motion:reduce){.octo__teaser{transition:none}.octo__typing i{animation:none;opacity:.7}}
+
+@media (max-width:767px){
+ body.octo-near-hero .octo-float,body.octo-near-hero .octo__teaser{visibility:hidden;pointer-events:none}
+}

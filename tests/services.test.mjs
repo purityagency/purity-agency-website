@@ -54,3 +54,28 @@ test('resolveCleanRoute et isAllowedStaticPath gèrent les URLs de services', ()
   assert.equal(isAllowedStaticPath('/services/invalid!'), false);
 });
 
+
+
+test('le hub distingue les prestations mensuelles du diagnostic gratuit et conserve les 14 liens', async () => {
+  const hub = await text('services.html');
+  assert.match(hub, /id="web"/);
+  assert.match(hub, /id="branding"/);
+  assert.match(hub, /id="visibilite"/);
+  assert.match(hub, /id="automatisation"/);
+  for (const s of services) assert.ok(hub.includes('/services/' + s.slug), s.slug);
+  const offers = [...hub.matchAll(/<li class="ph-offer">([\s\S]*?)<\/li>/g)].map(m => m[1]);
+  assert.equal(offers.length, 13);
+  for (const [slug, price] of [['referencement-local-seo', '249'], ['gestion-reseaux-sociaux', '390']]) {
+    const offer = offers.find(o => o.includes('/services/' + slug));
+    assert.match(offer, new RegExp('<strong class="ph-price">' + price + '\u00a0€/mois</strong>'));
+    assert.match(offer, /Sans frais de départ/);
+    assert.doesNotMatch(offer, /Gratuit/);
+    const detail = await text('services/' + slug + '.html');
+    assert.match(detail, new RegExp('<strong>' + price + '\u00a0€/mois</strong>'));
+    assert.match(detail, /Abonnement mensuel/);
+    assert.doesNotMatch(detail, /<strong>Gratuit<\/strong>/);
+    assert.doesNotMatch(detail, /Le diagnostic digital est un appel gratuit/);
+  }
+  const diagnosis = await text('services/diagnostic-digital.html');
+  assert.match(diagnosis, /<strong>Gratuit<\/strong>/);
+});

@@ -67,11 +67,6 @@
   var offer = params.get('offer');
   var solution = params.get('solution');
   var caseId = params.get('case');
-  var promo = params.get('promo');
-  // ?promo= ne sert qu'aux demandes de devis ; « novdec25 » reste accepté pour
-  // les anciens liens déjà partagés.
-  var promoActive = promo === 'lancement' || promo === 'novdec25';
-  var PROMO_TEXT = '-25 % si vous signez dans les 24 h après votre devis';
   // Un rendez-vous n'est pas une demande de devis : on mène au bloc de réservation.
   var wantsBooking = params.get('intent') === 'rdv' || solution === 'diagnostic' || offer === 'M01';
   var caseLabels = {
@@ -110,12 +105,6 @@
   } else if (solution && solutionLabels[solution]) {
     field.value = 'Je cherche à ' + solutionLabels[solution] + '. Mon métier : ';
     help.textContent = 'Votre message est prérempli depuis votre choix. Complétez-le : rien n’est envoyé avant votre validation.';
-  } else if (promoActive) {
-    field.value = 'Je voudrais un devis (' + PROMO_TEXT.replace(/vous signez/, 'je signe').replace(/votre devis/, 'le devis') + '). Mon métier et ce qui coince : ';
-    help.textContent = 'L’offre est rappelée dans votre message : ' + PROMO_TEXT + '. Ajoutez votre métier et ce qui coince.';
-  }
-  if (promoActive && field.value && !wantsBooking && !/-25/.test(field.value)) {
-    help.textContent += ' Offre de lancement : ' + PROMO_TEXT + '.';
   }
   templatePrefill = field.value;
   try {

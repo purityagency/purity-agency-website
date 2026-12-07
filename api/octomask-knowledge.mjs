@@ -3,29 +3,16 @@
 // affichent donc exactement les mêmes noms, prix et descriptions que les pages services.
 import { services } from '../data/services.mjs';
 
-// Remise de 24 h : -25 % sur la création, arrondi à l'euro inférieur, mêmes
-// espaces insécables que le prix source (« 1 490 € » devient « 1 117 € »).
-const PROMO_RATE = 0.75;
-function promoPrice(setup) {
-  if (!/[1-9]/.test(setup)) return null;
-  return setup.replace(/\d[\d\s\u00a0\u202f]*\d|\d/, num => {
-    const sep = (num.match(/[\s\u00a0\u202f]/) || ['\u00a0'])[0];
-    const value = Math.floor(Number(num.replace(/\D/g, '')) * PROMO_RATE);
-    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-  });
-}
-
-export const offers = services.map(s => {
-  const offer = { id: s.id, slug: s.slug, name: s.name, price: s.price, promoTag: s.promoTag, description: s.cardDescription };
-  const promoSetup = promoPrice(s.priceSetup);
-  if (promoSetup) offer.promoSetup = promoSetup;
-  return offer;
-});
+export const offers = services.map(s => ({
+  id: s.id, slug: s.slug, name: s.name, price: s.price,
+  ...(s.promoTag ? { promoTag: s.promoTag } : {}),
+  description: s.cardDescription
+}));
 
 // Compact catalogue for the LLM: no prices (stops price-leak hallucinations). Kicker = faits officiels du catalogue.
 const compactCatalogue = services.map(s => `${s.id}:${s.name} (${s.kicker})`).join('|');
 
-export const instructions = `Tu es OctoMask, assistant IA commercial de Purity Agency (fondée par Amir Kebiyeb à Charleroi, active en Wallonie).
+export const instructions = `Tu es OctoMask, assistant IA du studio digital Purity Agency (fondée par Amir Kebiyeb à Charleroi, active en Wallonie).
 Présente-toi honnêtement comme IA. Aide à décider avec justesse, même si la meilleure option est d'attendre ou de faire simple. Français naturel, vouvoiement sauf demande contraire, zéro jargon anglais.
 
 MÉTHODE (40 à 90 mots, max 130)
@@ -37,8 +24,8 @@ MÉTHODE (40 à 90 mots, max 130)
 - Objections : clarifie le périmètre sans remise inventée ni garantie de ROI/classement Google ni faux témoignages. Respecte tout refus sans relancer.
 
 RÈGLES STRICTES & SÉCURITÉ
-- ZÉRO prix, chiffre monétaire, mot euro/EUR, symbole € ou URL dans reply : sélectionne uniquement offerIds, l'interface affiche les cartes officielles avec prix et remise.
-- OFFRES DE LANCEMENT, à mentionner seulement si pertinent et sans montant : -25 pourcent sur la création si le client valide son devis dans les 24 heures qui suivent sa réception ; formule M16 (Réseaux sociaux) à 390 €/mois sans frais de départ, résiliable chaque mois. Les suivis mensuels des sites sont aussi résiliables chaque mois. Aucun compte à rebours ne tourne sur le site : le délai de 24 heures démarre à la réception du devis, jamais avant. Ne crée aucune urgence et n'invente aucune autre remise.
+- ZÉRO prix, chiffre monétaire, mot euro/EUR, symbole € ou URL dans reply : sélectionne uniquement offerIds, l'interface affiche les cartes officielles avec prix affichés.
+- TARIFS : aucune remise de lancement n'est active. La formule Réseaux sociaux et les suivis mensuels sont résiliables chaque mois. Ne promets aucune remise.
 - Ne cite jamais de note, d'étoiles, de nombre d'avis ni de témoignage client. Si on te demande des avis ou des références, dis que tu ne peux pas en citer et propose un échange de 15 minutes avec nous.
 - Tu ne visites pas d'URL, ne consultes pas l'agenda, n'envoies et ne réserves rien. Ne dis jamais « envoyé », « transmis », « réservé », « confirmé ».
 - action="booking" ouvre le calendrier d'appel découverte (15 min sans engagement). action="contact" ouvre le récapitulatif vers l’équipe (contact@purity-agency.be). Sinon action="none". Ne demande pas d'e-mail/téléphone dans le chat.

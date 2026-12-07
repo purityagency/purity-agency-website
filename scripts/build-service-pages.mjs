@@ -40,23 +40,14 @@ const OG_IMAGE = `<meta property="og:image" content="https://purity-agency.be/as
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">`;
 const VAT_NOTE = 'Prix nets · TVA non applicable (franchise, art. 56bis CTVA)';
-const OFFER_NOTE = '-25 % si vous signez dans les 24 h après votre devis';
 const PROMISE = 'Je vous réponds sous 24 h ouvrées';
 const RDV_URL = '/contact?intent=rdv';
 
-// Prix affiché = tarif réel ; la remise des 24 h n'est qu'une note conditionnelle.
+// Prix affiché = tarif indicatif réel.
 const isFree = svc => !/[1-9]/.test(svc.priceSetup) && !svc.monthlyPrice;
 const isMonthlyOnly = svc => !/[1-9]/.test(svc.priceSetup) && Boolean(svc.monthlyPrice);
-const displayPrice = svc => isFree(svc) ? (svc.promoSetup || 'Offert') : (isMonthlyOnly(svc) ? svc.monthlyPrice : svc.priceSetup);
+const displayPrice = svc => isFree(svc) ? 'Offert' : (isMonthlyOnly(svc) ? svc.monthlyPrice : svc.priceSetup);
 const cleanDelay = d => d.replace(/^Mise en place\s*:\s*/, '');
-function offerNotes(svc) {
-  if (isFree(svc) || !svc.promoTag) return [];
-  if (isMonthlyOnly(svc) && !/25\s*%/.test(svc.promoTag)) return [];
-  const notes = [`${OFFER_NOTE}.`];
-  if (!/25\s*%/.test(svc.promoTag)) notes.push(`${svc.promoTag}.`);
-  return notes;
-}
-
 // Descriptions de 140 à 160 caractères, propres à chaque page (le résumé complet reste dans la page).
 const tarif = s => `Tarif : ${isMonthlyOnly(s) ? s.monthlyPrice + ', sans frais de départ' : s.priceSetup + (s.monthlyPrice ? ' + ' + s.monthlyPrice : '')}.`;
 const META_DESCRIPTIONS = {
@@ -99,8 +90,8 @@ function offerSchema(service, url) {
   const offer = { "@type": "Offer", "price": String(amount(service.priceSetup) || amount(service.monthlyPrice)), "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": url };
   if (service.monthlyPrice) {
     offer.priceSpecification = [
-      { "@type": "UnitPriceSpecification", "name": "Création", "price": amount(service.priceSetup), "priceCurrency": "EUR" },
-      { "@type": "UnitPriceSpecification", "name": "Suivi mensuel", "price": amount(service.monthlyPrice), "priceCurrency": "EUR", "billingDuration": "P1M", "unitText": "mois" }
+      ...(isMonthlyOnly(service) ? [] : [{ "@type": "UnitPriceSpecification", "name": "Création", "price": amount(service.priceSetup), "priceCurrency": "EUR" }]),
+      { "@type": "UnitPriceSpecification", "name": "Suivi mensuel", "price": amount(service.monthlyPrice), "priceCurrency": "EUR", "unitCode": "MON", "unitText": "mois" }
     ];
   }
   return offer;
@@ -132,7 +123,7 @@ ${OG_IMAGE}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="/assets/GeneralSans-Variable.woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=20261105r">
+<link rel="stylesheet" href="/css/app.css?v=20261207-studio">
 <link rel="stylesheet" href="/css/menu.css?v=3">
 <link rel="stylesheet" href="/css/service-detail.css?v=${CSS_VERSION}">
 ${vz ? VZ_ASSETS : ''}<script type="application/ld+json">
@@ -342,7 +333,8 @@ function buildServiceDetailPage(service) {
         "name": pageTitle,
         "description": metaDesc,
         "url": canonicalUrl,
-        "isPartOf": WEBSITE_REF
+        "isPartOf": WEBSITE_REF,
+        "mainEntity": { "@id": canonicalUrl + "#service" }
       },
       {
         "@type": "BreadcrumbList",
@@ -354,6 +346,8 @@ function buildServiceDetailPage(service) {
       },
       {
         "@type": "Service",
+        "@id": canonicalUrl + "#service",
+        "url": canonicalUrl,
         "name": service.name,
         "description": service.summary,
         "provider": { "@id": "https://purity-agency.be/#business" },
@@ -390,7 +384,7 @@ function buildServiceDetailPage(service) {
           <strong class="sd-offer__amount">${e(displayPrice(service))}</strong>
           <span class="sd-offer__sub">${monthlyOnly ? "Sans frais de départ · résiliable chaque mois" : service.monthlyPrice ? `${e(service.priceSetup)} + ${e(service.monthlyPrice)} de suivi (${service.commitment && service.commitment.minMonths ? `${service.commitment.minMonths} mois` : 'résiliable chaque mois'})` : 'Paiement unique, sans abonnement'}</span>
           <span class="sd-offer__note">${e(VAT_NOTE)}</span>
-          ${offerNotes(service).map(n => `<span class="sd-offer__promo">${e(n)}</span>`).join('\n          ')}
+          
         </div>`;
 
   const offerSide = free
@@ -606,7 +600,7 @@ ${renderHeader('services')}
 
 ${renderFooter()}
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 </body>
 </html>`;
 }
@@ -616,10 +610,10 @@ ${renderFooter()}
 // --------------------------------------------------------------------------
 // Les offres sont regroupées par besoin, et non dans un catalogue de photos.
 const HUB_GROUPS = [
-  { id: 'web', label: 'Web & e-commerce', intro: 'Créez ou modernisez votre site. Comparez les formules selon votre activité et vos besoins.', slugs: ['page-essentielle','site-vitrine','site-complet','boutique-en-ligne','refonte-modernisation'], visual: 'web' },
-  { id: 'branding', label: 'Branding & identité', intro: 'Une image cohérente, reconnaissable et professionnelle, sur tous vos supports.', slugs: ['identite-visuelle-logo'], visual: 'branding' },
-  { id: 'visibilite', label: 'Marketing & visibilité', intro: 'Soyez plus facile à trouver sur Google et plus présent sur les réseaux sociaux.', slugs: ['google-business','referencement-local-seo','pack-visuels-reels','gestion-reseaux-sociaux'], visual: 'marketing' },
-  { id: 'automatisation', label: 'IA & automatisation', intro: 'Gagnez du temps en automatisant vos tâches, vos relances et vos échanges clients.', slugs: ['pilote-automatique-essentiel','pilote-automatique-business','pilote-automatique-integral'], visual: 'automation' }
+  { id: 'web', label: 'Web & e-commerce', intro: 'Créez ou modernisez votre site. Comparez les formules selon votre activité et vos besoins.', slugs: ['page-essentielle','site-vitrine','site-complet','boutique-en-ligne','refonte-modernisation'], visual: 'web', related: ['/article-prix-site-web-belgique', 'Guide : combien coûte un site ?'] },
+  { id: 'branding', label: 'Branding & identité', intro: 'Une image cohérente, reconnaissable et professionnelle, sur tous vos supports.', slugs: ['identite-visuelle-logo'], visual: 'branding', related: ['/cas-concrets/beaute', 'Découvrir un univers de marque'] },
+  { id: 'visibilite', label: 'Marketing & visibilité', intro: 'Soyez plus facile à trouver sur Google et plus présent sur les réseaux sociaux.', slugs: ['google-business','referencement-local-seo','pack-visuels-reels','gestion-reseaux-sociaux'], visual: 'marketing', related: ['/article-seo-local-wallonie', 'Guide du référencement local'] },
+  { id: 'automatisation', label: 'IA & automatisation', intro: 'Gagnez du temps en automatisant vos tâches, vos relances et vos échanges clients.', slugs: ['pilote-automatique-essentiel','pilote-automatique-business','pilote-automatique-integral'], visual: 'automation', related: ['/article-ia-pme-belgique', 'Guide de l’IA pour les PME'] }
 ];
 const HUB_SUMMARIES = {
   'page-essentielle': 'Une page professionnelle pour présenter votre activité et faciliter la prise de contact.',
@@ -658,13 +652,13 @@ function hubGroup(group) {
     if (!svc) throw new Error('Service manquant : ' + slug);
     return hubCard(svc);
   }).join('\n');
-  return `<section class="ph-group" id="${group.id}" aria-labelledby="ph-${group.id}"><div class="ph-group-intro"><div><h2 id="ph-${group.id}">${e(group.label)}</h2><p>${e(group.intro)}</p></div>${hubVisual(group.visual)}</div><ul class="ph-offers">${offers}</ul></section>`;
+  return `<section class="ph-group" id="${group.id}" aria-labelledby="ph-${group.id}"><div class="ph-group-intro"><div><h2 id="ph-${group.id}">${e(group.label)}</h2><p>${e(group.intro)}</p></div>${hubVisual(group.visual)}</div><ul class="ph-offers">${offers}</ul><p class="ph-group-related"><a href="${group.related[0]}">${e(group.related[1])} →</a></p></section>`;
 }
 
 function buildServicesHubPage() {
   const canonicalUrl = `https://purity-agency.be/services`;
-  const pageTitle = typoText(`Services et tarifs : sites, SEO et IA | Purity Agency`);
-  const metaDesc = `Les 14 services de Purity Agency pour indépendants et PME en Wallonie : sites web, e-commerce, réseaux sociaux, automatisation et IA, prix affichés.`;
+  const pageTitle = typoText(`Services et tarifs du studio digital | Purity Agency`);
+  const metaDesc = `Découvrez les 14 services du studio digital Purity Agency en Wallonie : web, branding, marketing et automatisation. Tarifs et livrables détaillés.`;
 
   const schemaJson = {
     "@context": "https://schema.org",
@@ -674,7 +668,14 @@ function buildServicesHubPage() {
         "name": pageTitle,
         "description": metaDesc,
         "url": canonicalUrl,
-        "isPartOf": WEBSITE_REF
+        "isPartOf": WEBSITE_REF,
+        "mainEntity": { "@id": canonicalUrl + "#catalogue" }
+      },
+      {
+        "@type": "OfferCatalog",
+        "@id": canonicalUrl + "#catalogue",
+        "name": "Services du studio digital Purity Agency",
+        "itemListElement": [...HUB_GROUPS.map(group => ({ "@type": "OfferCatalog", "name": group.label, "url": canonicalUrl + "#" + group.id, "itemListElement": group.slugs.map(slug => { const svc = services.find(s => s.slug === slug); const url = canonicalUrl + "/" + slug; return { ...offerSchema(svc, url), "itemOffered": { "@type": "Service", "@id": url + "#service", "name": svc.name } }; }) })), { ...offerSchema(services.find(s => s.slug === "diagnostic-digital"), canonicalUrl + "/diagnostic-digital"), "itemOffered": { "@type": "Service", "@id": canonicalUrl + "/diagnostic-digital#service", "name": "Diagnostic digital" } }]
       },
       {
         "@type": "BreadcrumbList",
@@ -686,7 +687,7 @@ function buildServicesHubPage() {
     ]
   };
 
-  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207">\n</head>')}
+  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207-mobile2">\n</head>')}
 <body class="service-page purity-hub">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
@@ -704,9 +705,9 @@ ${renderHeader('services')}
     <section class="ph-hero" aria-labelledby="hub-title">
       <div><p class="ph-eyebrow">Purity Agency · Studio digital</p>
         <h1 id="hub-title">Des solutions concrètes.<br><em>Des tarifs clairs.</em></h1>
-        <p class="ph-lead">De votre identité visuelle à votre site web, votre visibilité et vos automatisations : développez votre entreprise avec les outils qui vous correspondent.</p>
+        <p class="ph-lead">Web, branding, marketing et automatisation. Choisissez votre service et découvrez son tarif.</p>
         <a class="sd-btn-primary" href="${RDV_URL}">Réserver mon diagnostic gratuit <span class="sd-btn__ico" aria-hidden="true">→</span></a>
-        <p class="ph-meta">15 minutes · Sans engagement · Réponse sous 24 h ouvrées</p>
+        <p class="ph-meta">15 minutes · Sans engagement</p>
       </div>
       <div class="ph-hero-panel"><img src="/assets/logo-mark.webp" alt="" width="64" height="64"><p>Un studio.<br>Quatre expertises.</p><span>Web · Branding · Marketing · IA</span></div>
     </section>
@@ -714,7 +715,7 @@ ${renderHeader('services')}
     <nav class="ph-nav" aria-label="Accéder aux catégories de services">
       ${HUB_GROUPS.map(g => `<a href="#${g.id}">${e(g.label)} <span aria-hidden="true">↓</span></a>`).join('')}
     </nav>
-    <div class="ph-transparency"><strong>Des prix sans ambiguïté</strong><p>Les frais de création et les abonnements sont indiqués séparément. Le devis confirme votre budget avant tout paiement. ${VAT_NOTE}. ${OFFER_NOTE}.</p></div>
+    <div class="ph-transparency"><strong>Des prix sans ambiguïté</strong><p>Création et abonnements sont indiqués séparément. Le devis confirme le prix. ${VAT_NOTE}.</p></div>
     <div class="ph-catalogue" id="services-grid">${HUB_GROUPS.map(hubGroup).join('\n')}</div>
     <section class="ph-diagnostic" aria-labelledby="ph-diagnostic"><div><p class="ph-eyebrow">Diagnostic digital · 15 min</p><h2 id="ph-diagnostic">Vous hésitez encore ?</h2><p>Faisons le point ensemble sur votre activité et les priorités à traiter. Gratuit et sans engagement.</p></div><a class="sd-btn-primary" href="/services/diagnostic-digital">Découvrir le diagnostic <span class="sd-btn__ico" aria-hidden="true">→</span></a></section>
 
@@ -728,25 +729,19 @@ ${renderHeader('services')}
       <details class="sd-more">
         <summary><span>En savoir plus sur nos services</span><span class="sd-more__hint">Comment on travaille</span></summary>
         <div class="sd-more__body">
-          <p class="sd-more__lead">Purity Agency, agence web à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque offre indique ses frais, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
-          <p>Le prix affiché est le prix de départ. Le devis écrit le confirme avant tout paiement. Pour les sites, l’hébergement, la sécurité et les petites modifications sont compris dans le suivi mensuel.</p>
+          <p class="sd-more__lead">Purity Agency, studio digital à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque offre indique ses frais, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
+          <p>Le prix affiché est le prix de départ. Le devis écrit le confirme avant tout paiement. Pour les sites, l’hébergement, la sécurité et les petites modifications sont compris dans le suivi mensuel. <a href="/a-propos">Découvrez le studio et son fondateur.</a></p>
         </div>
       </details>
     </section>
 
-    <section class="sd-bottom-cta" aria-labelledby="hub-cta-title">
-      <div class="sd-bottom-cta__inner">
-        <h2 id="hub-cta-title">Vous ne savez pas par quoi commencer&nbsp;?</h2>
-        <p>15 minutes avec nous. On vous dit quel service vous sert vraiment, ou qu’aucun ne vous sert. ${PROMISE}.</p>
-        <a class="sd-btn-primary" href="${RDV_URL}">Réserver mon diagnostic gratuit <span class="sd-btn__ico" aria-hidden="true">→</span></a>
-      </div>
-    </section>
+
   </div>
 </main>
 
 ${renderFooter()}
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 </body>
 </html>`;
 }

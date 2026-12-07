@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="/assets/GeneralSans-Variable.woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=20261105r">
+<link rel="stylesheet" href="/css/app.css?v=20261207-studio">
 <link rel="stylesheet" href="/css/menu.css?v=3">
 <link rel="stylesheet" href="/css/service-detail.css?v=20261116b">
 <script type="application/ld+json">
@@ -31,6 +31,9 @@
       "url": "https://purity-agency.be/services/gestion-reseaux-sociaux",
       "isPartOf": {
         "@id": "https://purity-agency.be/#website"
+      },
+      "mainEntity": {
+        "@id": "https://purity-agency.be/services/gestion-reseaux-sociaux#service"
       }
     },
     {
@@ -58,6 +61,8 @@
     },
     {
       "@type": "Service",
+      "@id": "https://purity-agency.be/services/gestion-reseaux-sociaux#service",
+      "url": "https://purity-agency.be/services/gestion-reseaux-sociaux",
       "name": "Réseaux sociaux (3x/semaine)",
       "description": "Vous n’avez ni le temps ni l’envie de passer vos soirées à chercher quoi publier sur Instagram et Facebook ? Nous nous occupons de tout : planning du mois, rédaction, visuels, montage des vidéos courtes (Reels, TikTok ou Shorts) et programmation automatique.",
       "provider": {
@@ -73,16 +78,10 @@
         "priceSpecification": [
           {
             "@type": "UnitPriceSpecification",
-            "name": "Création",
-            "price": 0,
-            "priceCurrency": "EUR"
-          },
-          {
-            "@type": "UnitPriceSpecification",
             "name": "Suivi mensuel",
             "price": 390,
             "priceCurrency": "EUR",
-            "billingDuration": "P1M",
+            "unitCode": "MON",
             "unitText": "mois"
           }
         ]
@@ -519,6 +518,6 @@
   </div>
 </footer>
 
-<script src="/js/menu.js?v=20261105r" defer></script>
+<script src="/js/menu.js?v=20261207-studio" defer></script>
 </body>
 </html>

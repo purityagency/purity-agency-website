@@ -137,61 +137,9 @@
   paint();
 })();
 
-// Barre d'offre : message fixe, identique pour tous les visiteurs, sans compte a rebours.
-(function () {
-  // Efface les traceurs de l'ancien compte a rebours encore presents chez les visiteurs.
-  try { document.cookie = 'purity_first_open=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) {}
-  try { localStorage.removeItem('purity_promo_first_open_v1'); } catch (e) {}
-
-  if (document.querySelector('.promo-bar')) return;
-  var dismissed = false;
-  try { dismissed = sessionStorage.getItem('purity-promo-bar-dismissed') === '1'; } catch (e) {}
-  if (dismissed) {
-    // La place est réservée en CSS : on la libère si la barre a été fermée.
-    document.documentElement.style.setProperty('--promo-h', '0px');
-    document.documentElement.style.setProperty('--promo-vis', '0px');
-    return;
-  }
-
-  var promo = document.createElement('aside');
-  promo.className = 'promo-bar';
-  promo.setAttribute('aria-label', 'Offre Purity Agency');
-  promo.innerHTML =
-    '<a class="promo-bar__link" href="/contact?promo=lancement"><span class="promo-bar__text">' +
-      '<span class="promo-bar__long"><strong>-25 %</strong> si vous signez dans les 24 h après votre devis</span>' +
-      '<span class="promo-bar__short"><strong>-25 %</strong> si vous signez dans les 24 h après votre devis</span>' +
-    '</span></a>' +
-    '<button type="button" class="promo-bar__close" aria-label="Masquer l’offre">×</button>';
-
-  document.body.prepend(promo);
-
-  var root = document.documentElement;
-  var mobile = window.matchMedia('(max-width: 767px)');
-  // --promo-h réserve la place de la barre dans la mise en page. --promo-vis est
-  // la partie encore visible : sur mobile la barre défile avec la page, et
-  // l'en-tête fixe suit (il ne la recouvre jamais et ne laisse pas de vide).
-  function syncPromoHeight() {
-    if (!promo.isConnected) {
-      root.style.setProperty('--promo-h', '0px');
-      root.style.setProperty('--promo-vis', '0px');
-      return;
-    }
-    var h = (promo.offsetHeight + 4) + 'px';
-    root.style.setProperty('--promo-h', h);
-    root.style.setProperty('--promo-vis', mobile.matches
-      ? Math.max(0, Math.round(promo.getBoundingClientRect().bottom + 4)) + 'px' : h);
-  }
-  window.addEventListener('scroll', syncPromoHeight, { passive: true });
-
-  promo.querySelector('.promo-bar__close').addEventListener('click', function () {
-    promo.remove();
-    syncPromoHeight();
-    try { sessionStorage.setItem('purity-promo-bar-dismissed', '1'); } catch (e) {}
-  });
-
-  window.addEventListener('resize', syncPromoHeight);
-  requestAnimationFrame(syncPromoHeight);
-})();
+// L'offre de lancement est terminée : aucune barre ni espace réservé.
+document.documentElement.style.setProperty('--promo-h', '0px');
+document.documentElement.style.setProperty('--promo-vis', '0px');
 
 // Lien d'evitement : premier element tabulable de chaque page, vers le contenu principal.
 (function () {

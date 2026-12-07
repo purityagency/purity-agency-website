@@ -1,5 +1,5 @@
 // Compléments des pages services : paragraphe-réponse, « pas pour vous si », objections, maillage interne.
-const isFree = svc => !/[1-9]/.test(svc.priceSetup);
+const isFree = svc => !/[1-9]/.test(svc.priceSetup) && !svc.monthlyPrice;
 
 export const NOT_FOR = {
   'diagnostic-digital': 'Vous attendez un audit écrit de 40 pages ou une étude de marché : ici, c’est 15 minutes pour trouver la priorité.',
@@ -49,7 +49,7 @@ const ARTICLES = {
 };
 const articleGroup = s => /pilote/.test(s) ? 'ia' : /reseaux|reels|logo/.test(s) ? 'social' : /seo|google/.test(s) ? 'seo' : /boutique/.test(s) ? 'shop' : 'web';
 const firstSentence = t => (t.match(/^[^.!?]+[.!?]/) || [t])[0];
-const cleanDelay = d => d.replace(/^Mise en place : /, '');
+const cleanDelay = d => d.replace(/^Mise en place\s*:\s*/, '');
 // Engagement lu dans data/services.mjs (champ commitment) : une seule vérité par page.
 const commitmentShort = svc => svc.commitment && svc.commitment.minMonths
   ? `engagement de ${svc.commitment.minMonths} mois`
@@ -328,3 +328,4 @@ export function weekImg(key, i) {
     ? `<img src="/assets/visuals/${id}-800.webp" width="800" height="${Math.round(800 * h / w)}" alt="${alt}" decoding="async"${pr}>`
     : `<img src="/assets/visuals/${id}.webp" width="${w}" height="${h}" alt="${alt}" decoding="async"${pr}>`;
 }
+

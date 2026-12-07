@@ -1,4 +1,4 @@
-import { answerFor, objectionsFor, linksFor, commitmentAnswer, NOT_FOR, VISUALS, HUB_THUMB, photoImg, RESULT_PHOTO, weekImg, icon, SVG_VISUALS } from './service-page-extras.mjs';
+import { answerFor, objectionsFor, linksFor, commitmentAnswer, NOT_FOR, VISUALS, photoImg, RESULT_PHOTO, weekImg, icon, SVG_VISUALS } from './service-page-extras.mjs';
 import { renderHeader as renderSiteHeader, renderMenu, renderFooter as renderSiteFooter } from './site-chrome.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,18 +45,20 @@ const PROMISE = 'Je vous réponds sous 24 h ouvrées';
 const RDV_URL = '/contact?intent=rdv';
 
 // Prix affiché = tarif réel ; la remise des 24 h n'est qu'une note conditionnelle.
-const isFree = svc => !/[1-9]/.test(svc.priceSetup);
-const displayPrice = svc => isFree(svc) ? (svc.promoSetup || 'Offert') : svc.priceSetup;
-const cleanDelay = d => d.replace(/^Mise en place : /, '');
+const isFree = svc => !/[1-9]/.test(svc.priceSetup) && !svc.monthlyPrice;
+const isMonthlyOnly = svc => !/[1-9]/.test(svc.priceSetup) && Boolean(svc.monthlyPrice);
+const displayPrice = svc => isFree(svc) ? (svc.promoSetup || 'Offert') : (isMonthlyOnly(svc) ? svc.monthlyPrice : svc.priceSetup);
+const cleanDelay = d => d.replace(/^Mise en place\s*:\s*/, '');
 function offerNotes(svc) {
   if (isFree(svc) || !svc.promoTag) return [];
+  if (isMonthlyOnly(svc) && !/25\s*%/.test(svc.promoTag)) return [];
   const notes = [`${OFFER_NOTE}.`];
   if (!/25\s*%/.test(svc.promoTag)) notes.push(`${svc.promoTag}.`);
   return notes;
 }
 
 // Descriptions de 140 à 160 caractères, propres à chaque page (le résumé complet reste dans la page).
-const tarif = s => `Tarif : ${s.priceSetup}${s.monthlyPrice ? ` + ${s.monthlyPrice}` : ''}.`;
+const tarif = s => `Tarif : ${isMonthlyOnly(s) ? s.monthlyPrice + ', sans frais de départ' : s.priceSetup + (s.monthlyPrice ? ' + ' + s.monthlyPrice : '')}.`;
 const META_DESCRIPTIONS = {
   'diagnostic-digital': () => 'Diagnostic digital gratuit : 15 minutes par téléphone ou en visio avec nous pour repérer ce qui freine vos demandes et l’action la plus rentable.',
   'page-essentielle': s => `Page Essentielle pour artisans et indépendants : une page pro claire et rapide qui présente votre métier, contact en un clic. ${tarif(s)}`,
@@ -67,7 +69,7 @@ const META_DESCRIPTIONS = {
   'google-business': s => `Fiche Google Business optimisée pour apparaître sur Google Maps quand un client cherche votre métier près de chez lui, en Wallonie. ${tarif(s)}`,
   'identite-visuelle-logo': s => `Logo et identité visuelle pour artisans, indépendants et commerces : une image nette, lisible sur camionnette, vêtements et devis. ${tarif(s)}`,
   'pack-visuels-reels': s => `Vos vidéos de chantier filmées au smartphone deviennent des Reels sous-titrés et des visuels prêts à publier sur Instagram et Facebook. ${tarif(s)}`,
-  'referencement-local-seo': s => `Agence SEO à Charleroi, Mons et en Wallonie : être trouvé sur Google pour votre métier et votre commune, sans dépendre de la publicité. ${tarif(s)}`,
+  'referencement-local-seo': s => `Référencement local en Wallonie : optimisations, contenus et suivi pour être trouvé sur Google. ${tarif(s)}`,
   'gestion-reseaux-sociaux': s => `Vos réseaux sociaux gérés : 3 vidéos courtes et 3 publications par semaine, sur les réseaux de votre choix. ${tarif(s)}`,
   'pilote-automatique-essentiel': s => `Une automatisation au choix : rappels SMS contre les rendez-vous manqués, relance des devis ou alerte devis urgent. ${tarif(s)}`,
   'pilote-automatique-business': s => `Formulaires, e-mails, planning et facturation reliés : chaque nouveau contact crée son dossier complet, sans double saisie. ${tarif(s)}`,
@@ -85,7 +87,7 @@ const SEO = {
   'google-business': { title: s => `Optimisation fiche Google Business : ${s.priceSetup} | Purity`, h1: 'Optimisation de votre fiche Google Business' },
   'identite-visuelle-logo': { title: () => 'Logo et identité visuelle à Charleroi | Purity', h1: 'Création de logo et identité visuelle à Charleroi' },
   'pack-visuels-reels': { title: s => `Montage Reels et visuels pour PME : ${s.priceSetup} | Purity`, h1: 'Montage de Reels et visuels pour vos réseaux sociaux' },
-  'referencement-local-seo': { title: () => 'Agence SEO à Charleroi et Mons : référencement local | Purity', h1: 'Agence SEO à Charleroi, Mons et en Wallonie : référencement local' },
+  'referencement-local-seo': { title: () => 'SEO local à Charleroi et Mons | Purity Agency', h1: 'Agence SEO à Charleroi, Mons et en Wallonie : référencement local' },
   'gestion-reseaux-sociaux': { title: () => 'Gestion réseaux sociaux pour PME en Wallonie | Purity', h1: 'Gestion de réseaux sociaux pour PME en Wallonie' },
   'pilote-automatique-essentiel': { title: () => 'Automatisation PME : rappels et relance devis | Purity', h1: 'Automatisation pour PME : rappels SMS et relance des devis' },
   'pilote-automatique-business': { title: () => 'Automatisation PME : dossiers, planning, factures | Purity', h1: 'Automatisation pour PME : dossiers, planning et factures reliés' },
@@ -327,6 +329,7 @@ function buildServiceDetailPage(service) {
   const metaDesc = metaDescriptionFor(service);
   const vis = VISUALS[service.slug];
   const free = isFree(service);
+  const monthlyOnly = isMonthlyOnly(service);
 
   const contactOfferUrl = service.id === 'M01' ? RDV_URL : `/contact?offer=${service.id}`;
   const primaryCtaText = service.id === 'M01' ? 'Réserver mon diagnostic gratuit' : 'Nous écrire';
@@ -366,6 +369,7 @@ function buildServiceDetailPage(service) {
 
   const heroPrice = free
     ? `<div class="sd-hero__price"><strong>Gratuit</strong><span>15 min par téléphone ou en visio</span></div>`
+    : monthlyOnly ? `<div class="sd-hero__price"><strong>${e(service.monthlyPrice)}</strong><span>Sans frais de départ · résiliable chaque mois</span></div>`
     : `<div class="sd-hero__price"><strong>${e(service.priceSetup)}</strong><span>${service.monthlyPrice ? `+ ${e(service.monthlyPrice)} de suivi` : 'paiement unique'}</span></div>`;
 
   const heroChips = free
@@ -382,9 +386,9 @@ function buildServiceDetailPage(service) {
           <span class="sd-offer__note">Devis ferme seulement si vous le demandez</span>
         </div>`
     : `<div class="sd-offer__price">
-          <span class="sd-offer__label">Mise en place</span>
+          <span class="sd-offer__label">${monthlyOnly ? "Abonnement mensuel" : "Mise en place"}</span>
           <strong class="sd-offer__amount">${e(displayPrice(service))}</strong>
-          <span class="sd-offer__sub">${service.monthlyPrice ? `${e(service.priceSetup)} + ${e(service.monthlyPrice)} de suivi (${service.commitment && service.commitment.minMonths ? `${service.commitment.minMonths} mois` : 'résiliable chaque mois'})` : 'Paiement unique, sans abonnement'}</span>
+          <span class="sd-offer__sub">${monthlyOnly ? "Sans frais de départ · résiliable chaque mois" : service.monthlyPrice ? `${e(service.priceSetup)} + ${e(service.monthlyPrice)} de suivi (${service.commitment && service.commitment.minMonths ? `${service.commitment.minMonths} mois` : 'résiliable chaque mois'})` : 'Paiement unique, sans abonnement'}</span>
           <span class="sd-offer__note">${e(VAT_NOTE)}</span>
           ${offerNotes(service).map(n => `<span class="sd-offer__promo">${e(n)}</span>`).join('\n          ')}
         </div>`;
@@ -595,7 +599,7 @@ ${renderHeader('services')}
 <aside class="sd-floating-bar" aria-label="Action rapide">
   <div class="sd-floating-info">
     <span class="sd-floating-price">${e(displayPrice(service))}</span>
-    <span class="sd-floating-note">${free ? e(service.promoTag || 'Sans engagement') : (service.monthlyPrice ? `+ ${e(service.monthlyPrice)} · prix net` : 'Paiement unique · prix net')}</span>
+    <span class="sd-floating-note">${free ? e(service.promoTag || 'Sans engagement') : monthlyOnly ? 'Sans frais de départ · prix net' : (service.monthlyPrice ? `+ ${e(service.monthlyPrice)} · prix net` : 'Paiement unique · prix net')}</span>
   </div>
   <a class="sd-floating-cta" href="${contactOfferUrl}">${service.id === 'M01' ? 'Réserver mon diagnostic gratuit' : 'Nous écrire'} <span aria-hidden="true">→</span></a>
 </aside>
@@ -610,16 +614,51 @@ ${renderFooter()}
 // --------------------------------------------------------------------------
 // HUB /services
 // --------------------------------------------------------------------------
-function pillarTagOf(svc) {
-  if (svc.pillar.includes('Pilier 02')) return 'pilier-2';
-  if (svc.pillar.includes('Pilier 03')) return 'pilier-3';
-  if (svc.pillar.includes('Pilier 04')) return 'pilier-4';
-  return 'pilier-1';
-}
-
+// Les offres sont regroupées par besoin, et non dans un catalogue de photos.
+const HUB_GROUPS = [
+  { id: 'web', label: 'Web & e-commerce', intro: 'Créez ou modernisez votre site. Comparez les formules selon votre activité et vos besoins.', slugs: ['page-essentielle','site-vitrine','site-complet','boutique-en-ligne','refonte-modernisation'], visual: 'web' },
+  { id: 'branding', label: 'Branding & identité', intro: 'Une image cohérente, reconnaissable et professionnelle, sur tous vos supports.', slugs: ['identite-visuelle-logo'], visual: 'branding' },
+  { id: 'visibilite', label: 'Marketing & visibilité', intro: 'Soyez plus facile à trouver sur Google et plus présent sur les réseaux sociaux.', slugs: ['google-business','referencement-local-seo','pack-visuels-reels','gestion-reseaux-sociaux'], visual: 'marketing' },
+  { id: 'automatisation', label: 'IA & automatisation', intro: 'Gagnez du temps en automatisant vos tâches, vos relances et vos échanges clients.', slugs: ['pilote-automatique-essentiel','pilote-automatique-business','pilote-automatique-integral'], visual: 'automation' }
+];
+const HUB_SUMMARIES = {
+  'page-essentielle': 'Une page professionnelle pour présenter votre activité et faciliter la prise de contact.',
+  'site-vitrine': 'Cinq pages pour présenter vos services, vos réalisations et recevoir des demandes.',
+  'site-complet': 'Dix pages ou plus pour structurer plusieurs services et zones de visibilité.',
+  'boutique-en-ligne': 'Catalogue, panier, paiement en ligne et gestion des commandes.',
+  'refonte-modernisation': 'Un site modernisé, adapté au mobile, avec redirections des anciennes adresses.',
+  'identite-visuelle-logo': 'Logo, couleurs, typographies et charte graphique.',
+  'google-business': 'Optimisation de votre fiche Google et de votre présence sur Maps.',
+  'referencement-local-seo': 'Optimisation continue, contenus et bilan mensuel de visibilité.',
+  'pack-visuels-reels': 'Visuels et vidéos courtes sur mesure, prêts à publier.',
+  'gestion-reseaux-sociaux': 'Chaque semaine : 3 vidéos courtes et 3 publications.',
+  'pilote-automatique-essentiel': 'Automatisez une tâche répétitive : rendez-vous, tri ou relance.',
+  'pilote-automatique-business': 'Connectez formulaires, e-mails, agenda et suivi client.',
+  'pilote-automatique-integral': 'Agent IA, automatisations métier et tableau de suivi centralisé.'
+};
 function hubPriceHtml(svc) {
-  if (isFree(svc)) return `<span class="sd-hub-card__price">Gratuit</span><span class="sd-hub-card__monthly">15 min, sans engagement</span>`;
-  return `<span class="sd-hub-card__price">${e(svc.priceSetup)}</span><span class="sd-hub-card__monthly">${svc.monthlyPrice ? `+ ${e(svc.monthlyPrice)} de suivi` : 'paiement unique'}</span>`;
+  if (isMonthlyOnly(svc)) return `<strong class="ph-price">${e(svc.monthlyPrice)}</strong><span class="ph-price-note">Sans frais de départ</span>`;
+  return `<strong class="ph-price">${e(svc.priceSetup)}</strong><span class="ph-price-note">${svc.monthlyPrice ? `+ ${e(svc.monthlyPrice)} de suivi` : 'Paiement unique'}</span>`;
+}
+function hubCard(svc) {
+  return `<li class="ph-offer"><h3><a href="/services/${svc.slug}">${e(svc.name)}</a></h3>
+    <p>${e(HUB_SUMMARIES[svc.slug])}</p>
+    <div class="ph-offer-bottom"><div>${hubPriceHtml(svc)}<span class="ph-delay">${e(cleanDelay(svc.delay))}</span></div>
+    <a class="ph-link" href="/services/${svc.slug}" aria-label="Découvrir : ${e(svc.name)}">Découvrir ${icon('arrow')}</a></div></li>`;
+}
+function hubVisual(type) {
+  if (type === 'web') return `<figure class="ph-visual ph-visual-web"><div class="ph-browser"><img src="/assets/shots/architecture-desktop-0-720.webp" width="720" height="450" alt="Démo de site web Ligne Claire, sur ordinateur" loading="lazy" decoding="async"></div><div class="ph-phone"><img src="/assets/shots/architecture-mobile-0-260.webp" width="260" height="563" alt="La même démo sur mobile" loading="lazy" decoding="async"></div><figcaption>Démo Ligne Claire · desktop &amp; mobile</figcaption></figure>`;
+  if (type === 'branding') return `<figure class="ph-visual ph-visual-brand"><div class="ph-brand-logo"><span>Maison</span><strong>Lune</strong><small>INSTITUT DE BEAUTÉ</small></div><div class="ph-brand-image"><img src="/assets/shots/beaute-mobile-0-260.webp" width="260" height="563" alt="Identité appliquée à la démo Maison Lune" loading="lazy" decoding="async"></div><div class="ph-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figcaption>Exemple illustratif · identité &amp; déclinaisons</figcaption></figure>`;
+  if (type === 'marketing') return `<figure class="ph-visual ph-visual-marketing"><div class="ph-search"><span>${icon('search')} Votre entreprise près de chez moi</span><strong>Votre entreprise</strong><small>Site web · Google Maps · Contact</small></div><div class="ph-posts"><img src="/assets/visuals/social-restaurant-post-800.webp" width="800" height="800" alt="" loading="lazy" decoding="async"><img src="/assets/visuals/social-beaute-post-800.webp" width="800" height="800" alt="" loading="lazy" decoding="async"><img src="/assets/visuals/social-decoration-post-800.webp" width="800" height="800" alt="" loading="lazy" decoding="async"></div><figcaption>Exemple illustratif · recherche et contenus sociaux</figcaption></figure>`;
+  return `<figure class="ph-visual ph-visual-auto"><div class="ph-flow-title">Workflow de suivi client</div><ol><li>${icon('file')}Demande reçue</li><li>${icon('refresh')}Réponse automatique</li><li>${icon('clock')}Relance programmée</li><li>${icon('tick')}Rendez-vous confirmé</li></ol><figcaption>Exemple de scénario automatisé</figcaption></figure>`;
+}
+function hubGroup(group) {
+  const offers = group.slugs.map(slug => {
+    const svc = services.find(s => s.slug === slug);
+    if (!svc) throw new Error('Service manquant : ' + slug);
+    return hubCard(svc);
+  }).join('\n');
+  return `<section class="ph-group" id="${group.id}" aria-labelledby="ph-${group.id}"><div class="ph-group-intro"><div><h2 id="ph-${group.id}">${e(group.label)}</h2><p>${e(group.intro)}</p></div>${hubVisual(group.visual)}</div><ul class="ph-offers">${offers}</ul></section>`;
 }
 
 function buildServicesHubPage() {
@@ -647,8 +686,8 @@ function buildServicesHubPage() {
     ]
   };
 
-  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true })}
-<body class="service-page">
+  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207">\n</head>')}
+<body class="service-page purity-hub">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
 ${renderHeader('services')}
@@ -662,63 +701,22 @@ ${renderHeader('services')}
       </ol>
     </nav>
 
-    <section class="sd-hero sd-hero--hub" aria-labelledby="hub-title">
-      <div class="sd-hub-hero">
-        <div>
-          <div class="sd-hero__pill">Services et prix 2026-2027</div>
-          <h1 class="sd-hero__title" id="hub-title">Des solutions concrètes.<br>Des prix affichés.</h1>
-        </div>
-        <div class="sd-hub-hero__side">
-          <p class="sd-hero__lead">Sites, fiche Google, réseaux et automatisation pour les indépendants et PME de Wallonie. Chaque prix est celui de votre devis.</p>
-          <div class="sd-hero__actions">
-            <a class="sd-btn-primary" href="${RDV_URL}">Réserver mon diagnostic gratuit <span class="sd-btn__ico" aria-hidden="true">→</span></a>
-          </div>
-          <p class="sd-hero__promise">${icon('clock')}${PROMISE}</p>
-        </div>
+    <section class="ph-hero" aria-labelledby="hub-title">
+      <div><p class="ph-eyebrow">Purity Agency · Studio digital</p>
+        <h1 id="hub-title">Des solutions concrètes.<br><em>Des tarifs clairs.</em></h1>
+        <p class="ph-lead">De votre identité visuelle à votre site web, votre visibilité et vos automatisations : développez votre entreprise avec les outils qui vous correspondent.</p>
+        <a class="sd-btn-primary" href="${RDV_URL}">Réserver mon diagnostic gratuit <span class="sd-btn__ico" aria-hidden="true">→</span></a>
+        <p class="ph-meta">15 minutes · Sans engagement · Réponse sous 24 h ouvrées</p>
       </div>
-      <figure class="sd-hub-hero__photo">
-        ${photoImg('service-hub-wallonie-hero', { lazy: false, high: true, sizes: '(min-width: 1240px) 1180px, 92vw' })}
-      </figure>
-      <div class="sd-trust-strip" aria-label="Garanties">
-        <span class="sd-trust-item">${icon('shield')}Entreprise enregistrée BCE 1036.775.590</span>
-        <span class="sd-trust-item">${icon('pin')}Charleroi · Namur · Mons · Liège · Wallonie</span>
-      </div>
-
-      <div class="sd-hub-filter-bar" role="group" aria-label="Filtrer les services par pilier">
-        <button class="sd-hub-filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Tous (14)</button>
-        <button class="sd-hub-filter-btn" type="button" data-filter="pilier-1" aria-pressed="false">Sites &amp; référencement</button>
-        <button class="sd-hub-filter-btn" type="button" data-filter="pilier-2" aria-pressed="false">Réseaux &amp; image</button>
-        <button class="sd-hub-filter-btn" type="button" data-filter="pilier-3" aria-pressed="false">Automatisation &amp; IA</button>
-        <button class="sd-hub-filter-btn" type="button" data-filter="pilier-4" aria-pressed="false">Diagnostic</button>
-      </div>
+      <div class="ph-hero-panel"><img src="/assets/logo-mark.webp" alt="" width="64" height="64"><p>Un studio.<br>Quatre expertises.</p><span>Web · Branding · Marketing · IA</span></div>
     </section>
-
-    <section class="sd-section sd-section--hub" aria-label="Tous les services">
-      <p class="sd-hub-price-note">${VAT_NOTE}. ${OFFER_NOTE}.</p>
-      <ul class="sd-hub-grid" id="services-grid">
-        ${services.map((svc, idx) => {
-          const [, src, w, h, alt] = HUB_THUMB[svc.slug];
-          const tall = h > w && !src.startsWith('/assets/visuals/');
-          return `<li class="u-contents"><article class="sd-hub-card" data-pillar="${pillarTagOf(svc)}">
-          <div class="sd-hub-card__thumb${tall ? ' sd-hub-card__thumb--tall' : ''}">
-            <img src="${src}"${respSet(src, w, '(max-width: 767px) 92vw, 380px')} width="${w}" height="${h}" alt="${e(alt)}" decoding="async" loading="lazy">
-          </div>
-          <div class="sd-hub-card__body">
-            <span class="sd-hub-card__pillar">${e(svc.pillar.replace(/Pilier \d+ · /, ''))}</span>
-            <h2 class="sd-hub-card__title"><a href="/services/${svc.slug}">${e(svc.name)}</a></h2>
-            <p class="sd-hub-card__summary">${e(svc.headline)}</p>
-            <div class="sd-hub-card__footer">
-              <div class="sd-hub-card__price-wrap">
-                ${hubPriceHtml(svc)}
-                <span class="sd-hub-card__delay">${isFree(svc) ? 'Par téléphone ou en visio' : e(cleanDelay(svc.delay))}</span>
-              </div>
-              <span class="sd-hub-card__btn" aria-hidden="true">${icon('arrow')}</span>
-            </div>
-          </div>
-        </article></li>`;
-        }).join('\n        ')}
-      </ul>
-    </section>
+    <div class="ph-trust"><span>${icon('shield')} Entreprise enregistrée BCE 1036.775.590</span><span>${icon('pin')} Charleroi · Namur · Mons · Liège · Wallonie</span></div>
+    <nav class="ph-nav" aria-label="Accéder aux catégories de services">
+      ${HUB_GROUPS.map(g => `<a href="#${g.id}">${e(g.label)} <span aria-hidden="true">↓</span></a>`).join('')}
+    </nav>
+    <div class="ph-transparency"><strong>Des prix sans ambiguïté</strong><p>Les frais de création et les abonnements sont indiqués séparément. Le devis confirme votre budget avant tout paiement. ${VAT_NOTE}. ${OFFER_NOTE}.</p></div>
+    <div class="ph-catalogue" id="services-grid">${HUB_GROUPS.map(hubGroup).join('\n')}</div>
+    <section class="ph-diagnostic" aria-labelledby="ph-diagnostic"><div><p class="ph-eyebrow">Diagnostic digital · 15 min</p><h2 id="ph-diagnostic">Vous hésitez encore ?</h2><p>Faisons le point ensemble sur votre activité et les priorités à traiter. Gratuit et sans engagement.</p></div><a class="sd-btn-primary" href="/services/diagnostic-digital">Découvrir le diagnostic <span class="sd-btn__ico" aria-hidden="true">→</span></a></section>
 
     <section class="sd-section sd-hub-steps" aria-label="Les étapes d’un projet">
       <div class="sd-vz-slot">
@@ -730,7 +728,7 @@ ${renderHeader('services')}
       <details class="sd-more">
         <summary><span>En savoir plus sur nos services</span><span class="sd-more__hint">Comment on travaille</span></summary>
         <div class="sd-more__body">
-          <p class="sd-more__lead">Purity Agency, agence web à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque service affiche son prix, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
+          <p class="sd-more__lead">Purity Agency, agence web à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque offre indique ses frais, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
           <p>Le prix affiché est le prix de départ. Le devis écrit le confirme avant tout paiement. Pour les sites, l’hébergement, la sécurité et les petites modifications sont compris dans le suivi mensuel.</p>
         </div>
       </details>
@@ -745,8 +743,6 @@ ${renderHeader('services')}
     </section>
   </div>
 </main>
-
-<script src="/js/services-hub.js?v=20261101" defer></script>
 
 ${renderFooter()}
 
@@ -763,3 +759,4 @@ for (const svc of services) {
 console.log(`Generated ${count} individual service detail pages in services/*.html`);
 fs.writeFileSync(path.join(ROOT, 'services.html'), typoHtml(buildServicesHubPage()), 'utf8');
 console.log(`Generated services.html hub page at root`);
+

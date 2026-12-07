@@ -129,6 +129,7 @@ ${OG_IMAGE}
 ${vz ? VZ_ASSETS : ''}<script type="application/ld+json">
 ${JSON.stringify(typoJson(schemaJson), null, 2)}
 </script>
+<link rel="stylesheet" href="/css/studio-colors.css?v=20261207-da1">
 </head>`;
 }
 
@@ -687,7 +688,7 @@ function buildServicesHubPage() {
     ]
   };
 
-  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207-mobile2">\n</head>')}
+  return `${headHtml({ pageTitle, metaDesc, canonicalUrl, schemaJson, vz: true }).replace("<link rel=\"stylesheet\" href=\"/css/studio-colors.css?v=20261207-da1\">","").replace("</head>", '<link rel="stylesheet" href="/css/services-hub.css?v=20261207-mobile2">\n<link rel="stylesheet" href="/css/studio-colors.css?v=20261207-da1">\n</head>')}
 <body class="service-page purity-hub">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 

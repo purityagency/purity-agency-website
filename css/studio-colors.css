@@ -1,0 +1,101 @@
+/* Direction artistique Purity — couches éditoriales, sans altérer les composants ni les animations. */
+:root {
+  --studio-beige:#f5f1ed;
+  --studio-lavender:#e8dff0;
+  --studio-mauve:#71539a;
+  --studio-night:#241a30;
+  --studio-light:#faf7fd;
+}
+/* Accueil : le fond blanc du hero anime est intentionnellement intact. */
+.page--home .audit{background:var(--studio-lavender);padding-top:clamp(2.5rem,6vw,5rem)}
+.page--home .audit__stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(1.5rem,4vw,3rem)}
+.page--home .audit__stage .audit__copy{margin:0 auto;text-align:center;width:100%}
+.page--home .audit-compare{width:min(100%,680px)}
+.page--home .founder{background:var(--studio-beige);text-align:center}
+.page--home .founder__inner{display:flex;flex-direction:column;align-items:center;gap:.45rem}
+.page--home .founder__quote{margin:0 auto 1.2rem}
+.page--home .founder__quote p{margin-inline:auto;max-width:32ch}
+.page--home .founder__avatar{margin:0 auto;width:clamp(64px,9vw,112px)}
+.page--home .founder__name,.page--home .founder__role{margin:.15rem auto 0}
+.page--home .proof{background:var(--studio-night);color:var(--studio-light)}
+.page--home .proof__head{flex-direction:column;align-items:center;text-align:center}
+.page--home .proof__head h2{color:var(--studio-light);max-width:24ch;margin-inline:auto}
+.page--home .proof-card__link,.page--home .proof__foot a{color:var(--studio-light)}
+.page--home .proof-card__meta{justify-content:center;text-align:center;flex-wrap:wrap}
+.page--home .proof-card__meta span,.page--home .proof__foot{color:#d8cce5}
+.page--home .proof__foot{flex-direction:column;text-align:center;justify-content:center}
+.page--home .proof__btn{background:#71539a;color:#fff}
+.page--home .proof__btn:hover{background:#9473bd}
+.page--home .proof__btn--toggle{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #b8a5ce}
+.page--home .method{--method-bg:#71539a;--method-bg-deep:#4a3168}
+.page--home .method__inner{grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(1.5rem,4vw,3rem);text-align:center}
+.page--home .method__content{width:100%;max-width:55rem;text-align:center}
+.page--home .method__headline,.page--home .method__lead{margin-inline:auto}
+.page--home .method__actions,.page--home .method-perks{justify-content:center}
+.page--home .method-steps{margin-inline:auto}
+.page--home .method-steps__item{text-align:center;justify-items:center}
+.page--home .method-steps__item strong{margin-inline:auto}
+.page--home .method-steps__n{position:static}
+.page--home .method__visual{justify-self:center}
+.page--home .method-wave--bottom .method-wave__main,.page--home .method-wave--bottom .method-wave__soft{fill:var(--studio-beige)!important}
+.page--home .home-reach{max-width:none;background:var(--studio-beige);text-align:center;padding-inline:max(16px,calc((100% - 1168px)/2))}
+.page--home .home-reach__grid{text-align:center}
+/* Catalogue : quatre familles identifiables, cards et visuels inchangés. */
+.purity-hub .ph-hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;background:var(--studio-beige);padding:clamp(1.2rem,4vw,3rem);border-radius:20px}
+.purity-hub .ph-hero-panel{display:none}
+.purity-hub .ph-lead{margin-inline:auto}
+.purity-hub .ph-trust{justify-content:center;text-align:center}
+.purity-hub .ph-transparency{flex-direction:column;align-items:center;text-align:center;background:var(--studio-lavender)}
+.purity-hub .ph-group{background:var(--studio-lavender);padding:clamp(1rem,3vw,2rem);border:0;border-radius:18px;text-align:center}
+.purity-hub .ph-group:nth-child(even){background:var(--studio-beige)}
+.purity-hub .ph-group#automatisation{background:var(--studio-mauve);color:#fff}
+.purity-hub #automatisation .ph-group-intro p,.purity-hub #automatisation .ph-group-related a{color:#fff}
+.purity-hub .ph-group-intro{grid-template-columns:minmax(0,1fr);justify-items:center;gap:1rem}
+.purity-hub .ph-group-intro p,.purity-hub .ph-diagnostic p:not(.ph-eyebrow){margin-inline:auto}
+.purity-hub .ph-visual{width:min(100%,560px);min-width:0}
+.purity-hub .ph-offer{color:var(--sd-ink);text-align:center;background:#fff}
+.purity-hub .ph-offer-bottom{justify-content:center;align-items:center}
+.purity-hub .ph-offer-bottom>div{justify-items:center}
+.purity-hub .ph-offer-bottom .ph-link{justify-self:center}
+.purity-hub .ph-diagnostic{flex-direction:column;text-align:center;background:var(--studio-night);color:#fff}
+.purity-hub .ph-diagnostic .ph-eyebrow,.purity-hub .ph-diagnostic p:not(.ph-eyebrow){color:#e8dff0}
+/* Pages de détail : parcours vertical, tarifs et illustrations conservés. */
+.service-page:not(.purity-hub) .sd-hero--split{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;background:var(--studio-beige);border-radius:20px;padding:clamp(1.1rem,4vw,3rem)}
+.service-page:not(.purity-hub) .sd-hero__title,.service-page:not(.purity-hub) .sd-hero__lead{margin-inline:auto}
+.service-page:not(.purity-hub) .sd-hero__price,.service-page:not(.purity-hub) .sd-hero__actions,.service-page:not(.purity-hub) .sd-hero__chips,.service-page:not(.purity-hub) .sd-trust-strip{justify-content:center}
+.service-page:not(.purity-hub) .sd-stage{width:min(100%,680px);margin-inline:auto;text-align:center}
+.service-page .sd-section-header{margin-inline:auto;text-align:center}
+.service-page .sd-section-header--row{flex-direction:column;align-items:center}
+.service-page .sd-faq{grid-template-columns:minmax(0,1fr);text-align:center;background:var(--studio-lavender);border-radius:20px;padding:clamp(1rem,3vw,2rem)}
+.service-page .sd-faq__aside{position:static}
+.service-page .sd-faq-body p{margin-inline:auto;text-align:center}
+.service-page .sd-result__fig{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.service-page .sd-result__fig img{max-width:560px}
+.service-page .sd-result__fig figcaption{margin-inline:auto}
+.service-page .sd-deliverables-grid{background:var(--studio-lavender);border-radius:18px;padding:clamp(.7rem,2vw,1.4rem)}
+/* Portfolio et contact : les surfaces restent distinctes sans changer les projets. */
+.cases{background:var(--studio-lavender)}
+.cases__clients>h2,.case-card__content,.case-card p{text-align:center}
+.case-chips{justify-content:center}
+.case-detail{background:var(--studio-beige)}
+.case-detail .case-detail__hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.case-detail .case-detail__hero>div>p:not(.section-kicker){margin-inline:auto}
+.case-detail .case-detail__visual{width:min(100%,850px)}
+.case-detail .lp-hero__cta,.case-detail .lp-guarantee,.case-detail .case-next{justify-content:center}
+.contact{background:var(--studio-lavender)}
+.contact .contact__intro{margin-inline:auto;text-align:center}
+.contact .contact__lead{margin-inline:auto}
+.contact .contact__cols{grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}
+.contact .thread{background:var(--studio-mauve)}
+.contact .booking{background:var(--studio-night)}
+.content-page .content-hero{background:var(--studio-lavender);text-align:center}
+.content-page .content-hero__lead{margin-inline:auto}
+.content-page .content-main{text-align:center}
+.content-page .content-main p{margin-inline:auto}
+@media(max-width:767px){
+ .purity-hub .ph-offer-bottom{grid-template-columns:minmax(0,1fr);justify-items:center}
+ .purity-hub .ph-group{padding:.9rem}
+ .page--home .method-steps__item{justify-items:center}
+ .page--home .method-steps::before{display:none}
+}
+/* Ne jamais faire passer les paragraphes des interfaces fonctionnelles (formulaires, tableaux) en composition éditoriale. */

@@ -596,7 +596,7 @@ for (const study of caseStudies) {
   ]
 }
 </script>
-</head>
+<link rel="stylesheet" href="/css/studio-colors.css?v=20261207-da1"></head>
 <body>
 <header class="header">
   <a class="header__brand" href="/"><img src="/assets/logo-mark.webp" alt="" aria-hidden="true" width="26" height="26"><span>Purity Agency</span></a>

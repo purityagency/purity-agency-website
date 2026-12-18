@@ -46,6 +46,62 @@ function key() {
   return '';
 }
 
+// IA Cloudflare (Workers AI) : prioritaire des que CF_ACCOUNT_ID et CF_AI_TOKEN sont definis.
+// Le jeton ne doit avoir que la permission Workers AI, jamais un jeton de compte complet.
+export const CF_MODELS = ['@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+function cloudflareConfig() {
+  const account = (process.env.CF_ACCOUNT_ID || '').trim(), token = (process.env.CF_AI_TOKEN || '').trim();
+  return account && token ? { account, token } : null;
+}
+const jsonSchema = {
+  type: 'object', properties: {
+    reply: { type: 'string' },
+    offerIds: { type: 'array', items: { type: 'string', enum: offers.map(o => o.id) } },
+    suggestions: { type: 'array', items: { type: 'string' } },
+    action: { type: 'string', enum: ['none', 'contact', 'booking'] }
+  }, required: ['reply', 'offerIds', 'suggestions', 'action']
+};
+async function askCloudflare(fetcher, cloudflare, system, contents) {
+  const messages = [{ role: 'system', content: system }, ...contents.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts?.map(p => p.text || '').join(' ') || '' }))];
+  for (const model of CF_MODELS) {
+    try {
+      const response = await fetcher(`https://api.cloudflare.com/client/v4/accounts/${cloudflare.account}/ai/run/${model}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cloudflare.token}` },
+        body: JSON.stringify({ messages, max_tokens: 500, temperature: 0.3, response_format: { type: 'json_schema', json_schema: jsonSchema } }),
+        signal: AbortSignal.timeout(10_000)
+      });
+      if (!response.ok) throw new Error('provider-unavailable');
+      const out = (await response.json())?.result?.response;
+      const raw = typeof out === 'string' ? out : out && typeof out === 'object' ? JSON.stringify(out) : '';
+      if (raw.trim()) return raw;
+    } catch {}
+  }
+  throw new Error('provider-unavailable');
+}
+async function askGemini(fetcher, apiKey, model, system, contents) {
+  const response = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 380,
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        ...(/^gemini-2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } }
+          : /^gemini-3/.test(model) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {})
+      }
+    }),
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) throw new Error('provider-unavailable');
+  const result = await response.json();
+  const candidate = result.candidates?.[0];
+  if (candidate?.finishReason !== 'STOP') throw new Error('incomplete');
+  return candidate.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('');
+}
+
 export function sessionFor(cookie = '') {
   const now = Date.now();
   for (const [id, s] of sessions) if (now - s.at > TTL) sessions.delete(id);
@@ -125,7 +181,7 @@ function compactForModel(messages) {
   });
 }
 
-export async function chat(session, message, { fetcher = fetch, apiKey = key(), page = '' } = {}) {
+export async function chat(session, message, { fetcher = fetch, cloudflare = cloudflareConfig(), apiKey = cloudflare ? '' : key(), page = '' } = {}) {
   if (typeof message !== 'string') return { status: 400, error: 'Écrivez un message de 1 à 1 800 caractères.' };
   const cleanMessage = message.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]+/g, '').trim();
   if (!cleanMessage || cleanMessage.length > 1800) return { status: 400, error: 'Écrivez un message de 1 à 1 800 caractères.' };
@@ -152,7 +208,7 @@ export async function chat(session, message, { fetcher = fetch, apiKey = key(), 
     }
   }
 
-  if (!apiKey) return { status: 503, error: 'La conversation IA est indisponible. Vous pouvez nous transmettre votre projet directement.' };
+  if (!cloudflare && !apiKey) return { status: 503, error: 'La conversation IA est indisponible. Vous pouvez nous transmettre votre projet directement.' };
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; daily = 0; }
   if (active >= 4 || daily >= (Number(process.env.CHAT_DAILY_LIMIT) || 500)) return { status: 503, error: 'OctoMask est momentanément occupé. Réessayez plus tard ou contactez-nous.' };
@@ -167,27 +223,8 @@ export async function chat(session, message, { fetcher = fetch, apiKey = key(), 
     let answer;
     let raw;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const response = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instructions + pageHint + (attempt ? '\nVALIDATION : réponse précédente invalide. Zéro prix, mot euro/EUR, symbole € ou URL dans reply. Ni note ni nombre d\'avis. Ne confirme aucune action.' : '') }] },
-          contents: llmContents,
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 380,
-            responseMimeType: 'application/json',
-            responseSchema: schema,
-            ...(/^gemini-2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } }
-              : /^gemini-3/.test(model) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {})
-          }
-        }),
-        signal: AbortSignal.timeout(10_000)
-      });
-      if (!response.ok) throw new Error('provider-unavailable');
-      const result = await response.json();
-      const candidate = result.candidates?.[0];
-      if (candidate?.finishReason !== 'STOP') throw new Error('incomplete');
-      raw = candidate.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('');
+      const system = instructions + pageHint + (attempt ? '\nVALIDATION : réponse précédente invalide. Zéro prix, mot euro/EUR, symbole € ou URL dans reply. Ni note ni nombre d\'avis. Ne confirme aucune action.' : '');
+      raw = cloudflare ? await askCloudflare(fetcher, cloudflare, system, llmContents) : await askGemini(fetcher, apiKey, model, system, llmContents);
       try {
         const parsed = sanitizeCandidate(JSON.parse(raw));
         answer = validateReply(parsed);

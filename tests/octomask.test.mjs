@@ -97,3 +97,27 @@ test('public audit rejects unsafe protocols, credentials, ports and private addr
     assert.equal(isPublicAddress(address), true, address);
   }
 });
+test('Cloudflare AI is used first, falls back to the second model, and never calls Gemini', async () => {
+  const cloudflare = { account: 'acc', token: 'tok' };
+  const urls = [];
+  const fetcher = async (url, init) => {
+    urls.push(url);
+    assert.equal(init.headers.Authorization, 'Bearer tok');
+    if (urls.length === 1) return { ok: false, status: 500, json: async () => ({}) };
+    return { ok: true, json: async () => ({ result: { response: valid } }) };
+  };
+  const result = await chat({ messages: [], busy: false }, 'Je veux un site', { cloudflare, fetcher });
+  assert.equal(result.status, 200);
+  assert.equal(urls.length, 2);
+  assert.ok(urls.every(u => u.startsWith('https://api.cloudflare.com/client/v4/accounts/acc/ai/run/@cf/')));
+  assert.ok(!urls.some(u => u.includes('generativelanguage')));
+});
+test('Cloudflare AI string replies are parsed and a total outage fails safely', async () => {
+  const cloudflare = { account: 'acc', token: 'tok' };
+  const ok = await chat({ messages: [], busy: false }, 'Bonjour', { cloudflare, fetcher: async () => ({ ok: true, json: async () => ({ result: { response: JSON.stringify(valid) } }) }) });
+  assert.equal(ok.status, 200);
+  const session = { messages: [], busy: false };
+  const down = await chat(session, 'Bonjour', { cloudflare, fetcher: async () => { throw new Error('offline'); } });
+  assert.equal(down.status, 503);
+  assert.equal(session.busy, false);
+});

@@ -1,0 +1,26 @@
+/* Page /agence-web : tableau « Six questions à poser » */
+.wal-table{width:100%;max-width:920px;margin:0 auto;border-collapse:collapse;text-align:center}
+.wal-table th,.wal-table td{padding:1.05rem 1rem;border-top:1px solid rgb(0 0 0 / .1);vertical-align:middle;line-height:1.45;font-size:1.02rem;text-align:center;text-wrap:balance}
+.wal-table thead th{border-top:0;font-weight:650;color:#6C3CAA}
+.wal-table tbody th{width:40%;font-weight:650}
+@media(max-width:640px){.wal-table,.wal-table tbody,.wal-table tr,.wal-table th,.wal-table td{display:block;width:100%}.wal-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wal-table tbody th{width:100%;padding:1.1rem .5rem .2rem}.wal-table tbody td{border-top:0;padding:.1rem .5rem 1.1rem}}
+/* Cette page est entièrement centrée */
+.wal .wal-lede{max-width:46rem}
+.wal-lede span{display:block;text-wrap:balance}
+.wal-lede span+span{margin-top:.45em}
+.wal .lv-head{max-width:46rem;margin-inline:auto;text-align:center}
+.wal .lv-head .lv-sub{margin-inline:auto}
+.wal .lv-h2{text-align:center;text-wrap:balance}
+.wal .lv-price{text-align:center;justify-items:center;align-items:center}
+.wal .lv-price__flag{left:50%;transform:translateX(-50%)}
+.wal .lv-also{justify-content:center}
+.wal .lv-fine{text-align:center}
+.wal .lv-city{text-align:center}
+.wal .lv-faq{display:block}
+.wal .lv-faq__aside{display:grid;justify-items:center;position:static;margin:0 auto 1.8rem;text-align:center}
+.wal .sd-faq-list{max-width:820px;margin-inline:auto}
+.wal .sd-faq-item summary{justify-content:center;text-align:center;gap:1rem}
+.wal .sd-faq-body,.wal .sd-faq-body p{text-align:center;margin-inline:auto;text-wrap:balance}
+.wal .lv-cta__inner{display:grid;justify-items:center;text-align:center;margin-inline:auto}
+.wal .lv-cta .lv-actions{justify-content:center}
+.wal .lv-more__body{text-align:center;margin-inline:auto}

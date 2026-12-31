@@ -1,6 +1,6 @@
 # Purity Agency
 
-> Studio digital basé à Charleroi, Belgique. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
+> Agence web basée à Charleroi, active dans toute la Wallonie. Purity Agency aide les indépendants et PME de Wallonie à moderniser et optimiser leur activité : sites web et e-commerce, visibilité locale, réseaux sociaux, automatisation, intégration d'IA, identité visuelle et outils métier.
 
 Purity Agency est le nom commercial d'Amir Kebiyeb, entreprise personne physique. Numéro d'entreprise (BCE) et TVA : BE 1036.775.590. Régime de la franchise TVA (article 56bis du Code de la TVA) : TVA non applicable. Contact : contact@purity-agency.be.
 
@@ -8,9 +8,9 @@ Zone servie : Charleroi et toute la Wallonie (Namur, Mons, La Louvière, Liège,
 
 ## Pages principales
 
-- [Accueil](https://purity-agency.be/): présentation du studio et de ses solutions.
+- [Accueil](https://purity-agency.be/): présentation de l’agence et de ses services.
 - [Services et tarifs](https://purity-agency.be/services): les 14 solutions, organisées en quatre expertises, avec leurs repères de prix.
-- [Agence web par ville](https://purity-agency.be/agence-web): Charleroi, Gosselies, Fleurus, Châtelet, Namur, Mons, La Louvière, Liège, Brabant wallon.
+- [Agence web en Wallonie](https://purity-agency.be/agence-web): prix, conditions et zones servies : Charleroi, Gosselies, Fleurus, Châtelet, Namur, Mons, La Louvière, Liège, Brabant wallon.
 - [Site internet par métier](https://purity-agency.be/site-internet/): pages dédiées à 12 métiers.
 - [Réalisations](https://purity-agency.be/cas-concrets): 12 démonstrations interactives par métier.
 - [Blog](https://purity-agency.be/blog): guides pratiques sur l'acquisition, le SEO local, la conversion, l'automatisation et l'IA.

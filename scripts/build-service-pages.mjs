@@ -658,8 +658,8 @@ function hubGroup(group) {
 
 function buildServicesHubPage() {
   const canonicalUrl = `https://purity-agency.be/services`;
-  const pageTitle = typoText(`Services et tarifs du studio digital | Purity Agency`);
-  const metaDesc = `Découvrez les 14 services du studio digital Purity Agency en Wallonie : web, branding, marketing et automatisation. Tarifs et livrables détaillés.`;
+  const pageTitle = typoText(`Services et tarifs de l’agence web | Purity Agency`);
+  const metaDesc = `Découvrez les 14 services de l’agence web Purity Agency en Wallonie : web, branding, marketing et automatisation. Tarifs et livrables détaillés.`;
 
   const schemaJson = {
     "@context": "https://schema.org",
@@ -675,7 +675,7 @@ function buildServicesHubPage() {
       {
         "@type": "OfferCatalog",
         "@id": canonicalUrl + "#catalogue",
-        "name": "Services du studio digital Purity Agency",
+        "name": "Services de l’agence web Purity Agency",
         "itemListElement": [...HUB_GROUPS.map(group => ({ "@type": "OfferCatalog", "name": group.label, "url": canonicalUrl + "#" + group.id, "itemListElement": group.slugs.map(slug => { const svc = services.find(s => s.slug === slug); const url = canonicalUrl + "/" + slug; return { ...offerSchema(svc, url), "itemOffered": { "@type": "Service", "@id": url + "#service", "name": svc.name } }; }) })), { ...offerSchema(services.find(s => s.slug === "diagnostic-digital"), canonicalUrl + "/diagnostic-digital"), "itemOffered": { "@type": "Service", "@id": canonicalUrl + "/diagnostic-digital#service", "name": "Diagnostic digital" } }]
       },
       {
@@ -704,7 +704,7 @@ ${renderHeader('services')}
     </nav>
 
     <section class="ph-hero" aria-labelledby="hub-title">
-      <div><p class="ph-eyebrow">Purity Agency · Studio digital</p>
+      <div><p class="ph-eyebrow">Purity Agency · Agence web</p>
         <h1 id="hub-title">Des solutions concrètes.<br><em>Des tarifs clairs.</em></h1>
         <p class="ph-lead">Web, branding, marketing et automatisation. Choisissez votre service et découvrez son tarif.</p>
         <a class="sd-btn-primary" href="${RDV_URL}">Réserver mon diagnostic gratuit <span class="sd-btn__ico" aria-hidden="true">→</span></a>
@@ -730,7 +730,7 @@ ${renderHeader('services')}
       <details class="sd-more">
         <summary><span>En savoir plus sur nos services</span><span class="sd-more__hint">Comment on travaille</span></summary>
         <div class="sd-more__body">
-          <p class="sd-more__lead">Purity Agency, studio digital à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque offre indique ses frais, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
+          <p class="sd-more__lead">Purity Agency, agence web à Charleroi, crée des sites, des fiches Google, du contenu pour les réseaux et des automatisations pour les indépendants et PME de Wallonie. Chaque offre indique ses frais, son délai et ses livrables. Vous ne savez pas lequel choisir ? Le diagnostic de 15 minutes est gratuit et sans engagement.</p>
           <p>Le prix affiché est le prix de départ. Le devis écrit le confirme avant tout paiement. Pour les sites, l’hébergement, la sécurité et les petites modifications sont compris dans le suivi mensuel. <a href="/a-propos">Découvrez le studio et son fondateur.</a></p>
         </div>
       </details>

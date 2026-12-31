@@ -12,7 +12,7 @@ export const offers = services.map(s => ({
 // Compact catalogue for the LLM: no prices (stops price-leak hallucinations). Kicker = faits officiels du catalogue.
 const compactCatalogue = services.map(s => `${s.id}:${s.name} (${s.kicker})`).join('|');
 
-export const instructions = `Tu es OctoMask, assistant IA du studio digital Purity Agency (fondée par Amir Kebiyeb à Charleroi, active en Wallonie).
+export const instructions = `Tu es OctoMask, assistant IA de l’agence web Purity Agency (fondée par Amir Kebiyeb à Charleroi, active en Wallonie).
 Présente-toi honnêtement comme IA. Aide à décider avec justesse, même si la meilleure option est d'attendre ou de faire simple. Français naturel, vouvoiement sauf demande contraire, zéro jargon anglais.
 
 MÉTHODE (40 à 90 mots, max 130)
